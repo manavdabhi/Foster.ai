@@ -1,0 +1,62 @@
+# Dataset and training data (keep JSON metadata, exclude video files)
+dataset/
+data/
+videos/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.eggs/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Database
+*.db
+*.sqlite3
+
+# Model training scripts (not needed for inference)
+code/model/model.py
+code/model/model_lstm.py
+code/model/model_modify.py
+code/model/model_tuned.py
+code/model/model_wlasl20.py
+code/model/preprocess.py
+code/model/preprocess_wlasl20.py
+code/model/predict.py
+code/model/predict_image.py
+code/model/prediction_all.py
+code/model/explain.txt
+
+# Environment variables
+.env
+.env.local
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Test and personal files
+test/
+tests/
+other/
+doc/
