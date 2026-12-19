@@ -95,12 +95,79 @@
     .hero-bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 35% 45%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at 35% 45%,#000 25%,transparent 75%)}
     html.light .hero-bg::after{background-image:linear-gradient(rgba(15,23,42,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.06) 1px,transparent 1px)}
     /* Animated hand landmarks on the login screen */
-    .hand-line{fill:none;stroke:url(#handGrad);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:hand-draw 1.4s cubic-bezier(.2,0,0,1) forwards}
+    .hand-line{fill:none;stroke:#10B981;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:hand-draw 1.4s cubic-bezier(.2,0,0,1) forwards}
     .hand-dot{fill:#0E1524;stroke:#10B981;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:hand-pulse 2.6s ease-in-out infinite}
     .hand-dot.tip{fill:#10B981;stroke:#A7F3D0}
     html.light .hand-dot{fill:#FFFFFF}
     @keyframes hand-draw{to{stroke-dashoffset:0}}
     @keyframes hand-pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.35);opacity:1}}
+    /* ---------- App-wide ambient look (matches the login screen) ---------- */
+    .app-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .app-bg::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 520px at 28% -8%,rgba(16,185,129,.16),transparent 60%),radial-gradient(760px 520px at 102% 104%,rgba(56,189,248,.13),transparent 60%),radial-gradient(520px 380px at 70% 45%,rgba(245,158,11,.05),transparent 65%)}
+    .app-bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 45% 15%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 45% 15%,#000 20%,transparent 75%)}
+    .orb{position:absolute;border-radius:9999px;filter:blur(80px);opacity:.5}
+    .orb.o1{width:440px;height:440px;left:20%;top:4%;background:rgba(16,185,129,.22)}
+    .orb.o2{width:400px;height:400px;right:2%;bottom:4%;background:rgba(56,189,248,.18)}
+    html.light .app-bg::before{background:radial-gradient(900px 520px at 28% -8%,rgba(16,185,129,.14),transparent 60%),radial-gradient(760px 520px at 102% 104%,rgba(56,189,248,.14),transparent 60%)}
+    html.light .app-bg::after{background-image:linear-gradient(rgba(15,23,42,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.05) 1px,transparent 1px)}
+    html.light .orb{opacity:.35}
+    /* Glass surfaces */
+    html .card,html .kpi-card{background-color:rgba(14,21,36,.78);border-color:rgba(148,163,184,.12);transition:transform .2s cubic-bezier(.2,0,0,1),border-color .2s,box-shadow .2s}
+    html.light .card,html.light .kpi-card{background-color:rgba(255,255,255,.85);border-color:rgba(15,23,42,.08)}
+    .lift:hover{transform:translateY(-3px);border-color:rgba(16,185,129,.38)!important;box-shadow:0 20px 40px -22px rgba(16,185,129,.55)}
+    html #sidebar{background-color:rgba(10,16,28,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+    html.light #sidebar{background-color:rgba(238,241,246,.82)}
+    html .app-header{background-color:rgba(7,11,18,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+    html.light .app-header{background-color:rgba(244,246,250,.72)}
+    html .inset{background-color:rgba(10,16,28,.55);border-color:rgba(148,163,184,.12)}
+    html.light .inset{background-color:rgba(238,241,246,.75);border-color:rgba(15,23,42,.08)}
+    /* Navigation */
+    html .nav-link{transition:color .15s,background-color .15s,transform .15s}
+    html .nav-link:hover{transform:translateX(2px)}
+    html .nav-link.active{background:linear-gradient(90deg,rgba(16,185,129,.18),rgba(16,185,129,.03));border-color:rgba(16,185,129,.28);box-shadow:inset 3px 0 0 #10B981;color:#F1F5F9}
+    html.light .nav-link.active{background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(16,185,129,.02));border-color:rgba(16,185,129,.3);color:#0F172A}
+    /* Buttons */
+    html .btn-primary{background:linear-gradient(135deg,#10B981 0%,#059669 100%);box-shadow:0 10px 24px -12px rgba(16,185,129,.85);transition:filter .15s,transform .15s}
+    html .btn-primary:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+    html .btn-secondary{transition:transform .15s,background-color .15s,border-color .15s}
+    html .btn-secondary:hover{transform:translateY(-1px);border-color:rgba(16,185,129,.35)}
+    /* KPI tiles */
+    .kpi-card{position:relative;overflow:hidden}
+    .kpi-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent,#10B981),transparent 85%)}
+    .kpi-card::after{content:"";position:absolute;width:170px;height:170px;right:-70px;top:-80px;border-radius:9999px;background:radial-gradient(circle,var(--accent-soft,rgba(16,185,129,.18)),transparent 70%);pointer-events:none}
+    .kpi-icon{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:var(--accent,#10B981);background:var(--accent-soft,rgba(16,185,129,.15));border:1px solid var(--accent-line,rgba(16,185,129,.3))}
+    .kpi-value{font-size:36px;line-height:1;font-weight:700;letter-spacing:-.5px}
+    /* Dashboard hero banner */
+    .hero-banner{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(16,185,129,.22);background:linear-gradient(120deg,rgba(16,185,129,.16) 0%,rgba(14,21,36,.7) 45%,rgba(56,189,248,.14) 100%)}
+    .hero-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(148,163,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.08) 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000 80%);mask-image:linear-gradient(90deg,transparent 35%,#000 80%)}
+    html.light .hero-banner{background:linear-gradient(120deg,rgba(16,185,129,.14) 0%,rgba(255,255,255,.78) 45%,rgba(56,189,248,.14) 100%);border-color:rgba(16,185,129,.25)}
+    html.light .hero-banner::after{background-image:linear-gradient(rgba(15,23,42,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.06) 1px,transparent 1px)}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9999px;font-size:12px;font-weight:600;background:rgba(7,11,18,.45);border:1px solid rgba(148,163,184,.18);color:#CBD5E1}
+    html.light .chip{background:rgba(255,255,255,.75);border-color:rgba(15,23,42,.1);color:#334155}
+    .live-dot{width:8px;height:8px;border-radius:9999px;flex-shrink:0;background:#10B981;animation:live 2s infinite}
+    .live-dot.off{background:#FB7185;animation:none}
+    @keyframes live{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+    /* Page header icon tile */
+    .page-icon{width:54px;height:54px;border-radius:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 14px 30px -12px var(--glow,rgba(16,185,129,.8))}
+    /* Dropzones */
+    html .dropzone{background:radial-gradient(420px 170px at 50% 0%,rgba(16,185,129,.08),transparent 70%);transition:border-color .2s,background-color .2s,transform .2s}
+    html .dropzone:hover{transform:translateY(-1px)}
+    .dz-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#10B981,#0EA5E9);box-shadow:0 14px 30px -12px rgba(16,185,129,.8);animation:float 3.2s ease-in-out infinite;margin-bottom:6px}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    /* Bars, chips, results */
+    .bar-fill{background:linear-gradient(90deg,#10B981,#38BDF8);position:relative;overflow:hidden;animation:grow .9s cubic-bezier(.2,0,0,1) both}
+    .bar-fill.warn{background:linear-gradient(90deg,#F59E0B,#FB7185)}
+    .bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:shimmer 2.4s ease-in-out infinite}
+    @keyframes grow{from{width:0}}
+    @keyframes shimmer{to{transform:translateX(100%)}}
+    .vocab-chip{transition:transform .15s,border-color .15s,color .15s,box-shadow .15s}
+    .vocab-chip:hover{transform:translateY(-2px);border-color:rgba(16,185,129,.5);color:#A7F3D0;box-shadow:0 6px 16px -8px rgba(16,185,129,.7)}
+    html.light .vocab-chip:hover{color:#065F46}
+    .result-word{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-1px}
+    .pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+    @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+    .page-enter{animation:nw-rise .4s cubic-bezier(.2,0,0,1) both}
+    *{scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.25) transparent}
     @keyframes nw-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     .reveal{animation:nw-rise .45s cubic-bezier(.2,0,0,1) both}
     @keyframes spin{to{transform:rotate(360deg)}}
@@ -119,7 +186,7 @@
     <!-- Brand panel -->
     <section class="auth-hero relative overflow-hidden lg:w-[54%] px-6 sm:px-10 lg:px-16 py-10 lg:py-14 flex flex-col justify-between gap-10 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant">
       <div class="hero-bg" aria-hidden="true"></div>
-      <svg id="hand-art" class="hidden min-[1600px]:block absolute right-10 min-[1850px]:right-20 top-1/2 -translate-y-1/2 w-[270px] min-[1850px]:w-[330px] h-auto" viewBox="0 0 200 250" aria-hidden="true"></svg>
+      <svg id="hand-art" class="hidden min-[1520px]:block absolute right-10 min-[1850px]:right-20 top-1/2 -translate-y-1/2 w-[250px] min-[1850px]:w-[330px] h-auto" viewBox="0 0 200 250" aria-hidden="true"></svg>
 
       <div class="relative flex items-center justify-center lg:justify-start gap-4 reveal">
         <div class="logo-tile w-14 h-14 lg:w-16 lg:h-16 rounded-lg flex items-center justify-center shrink-0">
@@ -234,6 +301,7 @@
 
   <!-- ============================ APP SHELL ============================ -->
   <div id="app-shell" class="min-h-screen hidden">
+    <div class="app-bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div></div>
     <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-background/80 backdrop-blur-sm hidden lg:hidden" aria-hidden="true"></div>
 
     <aside id="sidebar" aria-label="Primary navigation" class="fixed inset-y-0 left-0 z-40 w-64 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200">
@@ -271,7 +339,7 @@
       </div>
 
       <div class="p-4 border-t border-outline-variant">
-        <div class="flex items-center justify-between gap-2 p-2 rounded-md bg-surface border border-outline-variant">
+        <div class="flex items-center justify-between gap-2 p-2 rounded-md inset border">
           <div class="flex items-center gap-2 min-w-0">
             <div class="w-9 h-9 rounded-full bg-primary-container border border-primary/40 flex items-center justify-center shrink-0">
               <span class="user-initials text-label-md text-on-primary-container"></span>
@@ -288,8 +356,8 @@
       </div>
     </aside>
 
-    <div class="lg:pl-64 flex flex-col min-h-screen min-w-0">
-      <header class="sticky top-0 z-20 h-16 bg-background/90 backdrop-blur-md border-b border-outline-variant px-4 lg:px-8 flex items-center justify-between gap-4">
+    <div class="relative z-10 lg:pl-64 flex flex-col min-h-screen min-w-0">
+      <header class="app-header sticky top-0 z-20 h-16 border-b border-outline-variant px-4 lg:px-8 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
           <button type="button" aria-label="Open navigation menu" data-open-sidebar class="lg:hidden w-9 h-9 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
@@ -313,33 +381,41 @@
 
         <!-- ============================ DASHBOARD ============================ -->
         <section id="page-dashboard" class="page hidden flex-col gap-6">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="flex flex-col gap-1">
-              <h1 id="greeting" class="text-display-sm lg:text-display-lg text-on-surface"></h1>
-              <p id="greeting-sub" class="text-body-md text-on-surface-variant"></p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <a href="#image" class="btn-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">spellcheck</span>Spell with images</a>
-              <a href="#video" class="btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>Translate a video</a>
+          <div class="hero-banner reveal px-6 py-7 sm:px-8 lg:px-10 lg:py-9">
+            <svg id="hand-art-dash" class="hidden md:block absolute right-8 lg:right-14 top-1/2 -translate-y-1/2 w-[150px] lg:w-[185px] h-auto" viewBox="0 0 200 250" aria-hidden="true"></svg>
+            <div class="relative z-10 flex flex-col gap-5 md:pr-[190px] lg:pr-[240px]">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="chip"><span id="hero-live" class="live-dot off"></span><span id="hero-api">Checking API…</span></span>
+                <span class="chip"><span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">neurology</span><span id="hero-models">Models loading…</span></span>
+                <span class="chip"><span class="material-symbols-outlined text-[15px] text-tertiary" aria-hidden="true">calendar_today</span><span id="greeting-sub"></span></span>
+              </div>
+              <div>
+                <h1 id="greeting" class="text-[30px] sm:text-[40px] lg:text-[48px] leading-[1.08] font-bold tracking-tight text-on-surface"></h1>
+                <p class="mt-2 text-[15px] leading-6 text-on-surface-variant max-w-xl">Upload a clip of a sign or a set of finger-spelled letters, and Foster.ai turns it into text and speech.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="#video" class="btn-primary h-11"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>Translate a video</a>
+                <a href="#image" class="btn-secondary h-11"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">spellcheck</span>Spell with images</a>
+              </div>
             </div>
           </div>
 
-          <div class="reveal grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <article class="kpi-card">
-              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Images analysed</h2><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">image</span></header>
-              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-images">–</p>
+          <div class="reveal grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" style="animation-delay:.05s">
+            <article class="kpi-card lift" style="--accent:#10B981;--accent-soft:rgba(16,185,129,.15);--accent-line:rgba(16,185,129,.32)">
+              <header class="flex items-center justify-between gap-3"><h2 class="text-label-md text-on-surface-variant">Images analysed</h2><span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">image</span></span></header>
+              <p class="kpi-value text-on-surface tabular-nums" id="kpi-images">–</p>
             </article>
-            <article class="kpi-card">
-              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Videos translated</h2><span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">movie</span></header>
-              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-videos">–</p>
+            <article class="kpi-card lift" style="--accent:#38BDF8;--accent-soft:rgba(56,189,248,.15);--accent-line:rgba(56,189,248,.32)">
+              <header class="flex items-center justify-between gap-3"><h2 class="text-label-md text-on-surface-variant">Videos translated</h2><span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">movie</span></span></header>
+              <p class="kpi-value text-on-surface tabular-nums" id="kpi-videos">–</p>
             </article>
-            <article class="kpi-card">
-              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Your total predictions</h2><span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">insights</span></header>
-              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-total">–</p>
+            <article class="kpi-card lift" style="--accent:#F59E0B;--accent-soft:rgba(245,158,11,.15);--accent-line:rgba(245,158,11,.32)">
+              <header class="flex items-center justify-between gap-3"><h2 class="text-label-md text-on-surface-variant">Your total predictions</h2><span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span></span></header>
+              <p class="kpi-value text-on-surface tabular-nums" id="kpi-total">–</p>
             </article>
-            <article class="kpi-card">
-              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Registered users</h2><span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">group</span></header>
-              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-users">–</p>
+            <article class="kpi-card lift" style="--accent:#A78BFA;--accent-soft:rgba(167,139,250,.15);--accent-line:rgba(167,139,250,.32)">
+              <header class="flex items-center justify-between gap-3"><h2 class="text-label-md text-on-surface-variant">Registered users</h2><span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span></span></header>
+              <p class="kpi-value text-on-surface tabular-nums" id="kpi-users">–</p>
             </article>
           </div>
 
@@ -347,9 +423,12 @@
             <div class="xl:col-span-8 flex flex-col gap-6 min-w-0">
               <section aria-label="Models" class="reveal card p-6 flex flex-col gap-4" style="animation-delay:.06s">
                 <div class="flex items-center justify-between gap-3">
-                  <div>
-                    <h2 class="text-headline-sm text-on-surface">Models</h2>
-                    <p class="text-body-sm text-on-surface-variant">Loaded by the Flask API when it starts</p>
+                  <div class="flex items-center gap-3">
+                    <span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span></span>
+                    <div>
+                      <h2 class="text-headline-sm text-on-surface">Models</h2>
+                      <p class="text-body-sm text-on-surface-variant">Loaded by the Flask API when it starts</p>
+                    </div>
                   </div>
                   <span id="api-version" class="font-mono text-mono-sm text-on-surface-variant"></span>
                 </div>
@@ -357,14 +436,14 @@
               </section>
 
               <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-4" style="animation-delay:.12s">
-                <a href="#video" class="card p-6 flex flex-col gap-3 hover:border-primary/50 transition-colors group">
-                  <div class="w-10 h-10 rounded bg-tertiary-container text-on-tertiary-container flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">videocam</span></div>
+                <a href="#video" class="card lift p-6 flex flex-col gap-3 group">
+                  <div class="page-icon" style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#0EA5E9,#10B981);--glow:rgba(14,165,233,.7)"><span class="material-symbols-outlined" aria-hidden="true">videocam</span></div>
                   <h3 class="text-title-md text-on-surface">Video sign translation</h3>
                   <p class="text-body-sm text-on-surface-variant">Upload a short clip of one sign. MediaPipe tracks both hands across 30 frames and a bidirectional LSTM names the word.</p>
                   <span class="text-label-md text-primary inline-flex items-center gap-1 group-hover:gap-2 transition-all">Open translator <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></span>
                 </a>
-                <a href="#image" class="card p-6 flex flex-col gap-3 hover:border-primary/50 transition-colors group">
-                  <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">spellcheck</span></div>
+                <a href="#image" class="card lift p-6 flex flex-col gap-3 group">
+                  <div class="page-icon" style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#10B981,#059669);--glow:rgba(16,185,129,.7)"><span class="material-symbols-outlined" aria-hidden="true">spellcheck</span></div>
                   <h3 class="text-title-md text-on-surface">Alphabet spelling</h3>
                   <p class="text-body-sm text-on-surface-variant">Upload one image per finger-spelled letter, in order. The CNN reads each letter and joins them into a word.</p>
                   <span class="text-label-md text-primary inline-flex items-center gap-1 group-hover:gap-2 transition-all">Open speller <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></span>
@@ -375,13 +454,13 @@
             <div class="xl:col-span-4 flex flex-col gap-6 min-w-0">
               <section aria-label="Recent activity" class="reveal card p-6 flex flex-col gap-4" style="animation-delay:.1s">
                 <div class="flex items-center justify-between">
-                  <h2 class="text-headline-sm text-on-surface">Recent activity</h2>
+                  <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">bolt</span>Recent activity</h2>
                   <span class="text-label-sm uppercase text-on-surface-variant">This session</span>
                 </div>
                 <ol id="activity-feed" class="flex flex-col gap-3"></ol>
               </section>
               <section aria-label="Video vocabulary" class="reveal card p-6 flex flex-col gap-3" style="animation-delay:.16s">
-                <h2 class="text-headline-sm text-on-surface">Words the video model knows</h2>
+                <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">translate</span>Words the video model knows</h2>
                 <div id="vocab-chips" class="flex flex-wrap gap-1.5"></div>
               </section>
             </div>
@@ -390,15 +469,18 @@
 
         <!-- ============================ VIDEO (LSTM) ============================ -->
         <section id="page-video" class="page hidden flex-col gap-6">
-          <div class="flex flex-col gap-1">
-            <h1 class="text-display-sm text-on-surface">Video sign translation</h1>
-            <p class="text-body-md text-on-surface-variant">Upload a video of one sign, then select <strong class="text-on-surface">Analyse video</strong>. Each detected word is added to the sentence below.</p>
+          <div class="flex items-center gap-4 reveal">
+            <div class="page-icon" style="background:linear-gradient(135deg,#0EA5E9,#10B981);--glow:rgba(14,165,233,.8)"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">videocam</span></div>
+            <div class="flex flex-col gap-1 min-w-0">
+              <h1 class="text-display-sm text-on-surface">Video sign <span class="brand-grad">translation</span></h1>
+              <p class="text-body-md text-on-surface-variant">Upload a video of one sign, then select <strong class="text-on-surface">Analyse video</strong>. Each detected word is added to the sentence below.</p>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             <section class="xl:col-span-7 card p-6 flex flex-col gap-4 reveal">
-              <label id="video-drop" class="dropzone flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-md px-6 py-10 text-center cursor-pointer hover:border-primary/60 transition-colors">
-                <span class="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">upload_file</span>
+              <label id="video-drop" class="dropzone flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-lg px-6 py-12 text-center cursor-pointer hover:border-primary/60">
+                <span class="dz-icon" aria-hidden="true"><span class="material-symbols-outlined text-[32px]">video_file</span></span>
                 <span class="text-title-md text-on-surface">Drop a video here or click to choose</span>
                 <span class="text-body-sm text-on-surface-variant">MP4, MOV or AVI</span>
                 <input id="video-input" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,.mp4,.mov,.avi" class="sr-only">
@@ -417,13 +499,13 @@
 
             <div class="xl:col-span-5 flex flex-col gap-6">
               <section class="card p-6 flex flex-col gap-4 reveal" style="animation-delay:.06s">
-                <h2 class="text-headline-sm text-on-surface">Latest result</h2>
+                <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">auto_awesome</span>Latest result</h2>
                 <div id="video-result" class="text-body-sm text-on-surface-variant">No video analysed yet.</div>
               </section>
               <section class="card p-6 flex flex-col gap-4 reveal" style="animation-delay:.1s">
-                <h2 class="text-headline-sm text-on-surface">Translated sentence</h2>
-                <div class="min-h-[64px] rounded bg-surface-container-low border border-outline-variant px-4 py-3">
-                  <p id="video-transcript" class="text-headline-sm text-on-surface break-words"></p>
+                <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">notes</span>Translated sentence</h2>
+                <div class="min-h-[72px] rounded-md inset border px-4 py-3">
+                  <p id="video-transcript" class="text-[26px] leading-tight font-bold tracking-tight text-on-surface break-words"></p>
                   <p id="video-transcript-empty" class="text-body-sm text-on-surface-variant">Words you translate will appear here.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -437,15 +519,18 @@
 
         <!-- ============================ IMAGE (CNN) ============================ -->
         <section id="page-image" class="page hidden flex-col gap-6">
-          <div class="flex flex-col gap-1">
-            <h1 class="text-display-sm text-on-surface">Alphabet spelling</h1>
-            <p class="text-body-md text-on-surface-variant">Upload one image per letter, in spelling order. The model also understands <span class="font-mono text-mono-sm">space</span>, <span class="font-mono text-mono-sm">del</span> and <span class="font-mono text-mono-sm">nothing</span> signs.</p>
+          <div class="flex items-center gap-4 reveal">
+            <div class="page-icon" style="background:linear-gradient(135deg,#10B981,#059669);--glow:rgba(16,185,129,.8)"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">spellcheck</span></div>
+            <div class="flex flex-col gap-1 min-w-0">
+              <h1 class="text-display-sm text-on-surface">Alphabet <span class="brand-grad">spelling</span></h1>
+              <p class="text-body-md text-on-surface-variant">Upload one image per letter, in spelling order. The model also understands <span class="font-mono text-mono-sm">space</span>, <span class="font-mono text-mono-sm">del</span> and <span class="font-mono text-mono-sm">nothing</span> signs.</p>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             <section class="xl:col-span-7 card p-6 flex flex-col gap-4 reveal">
-              <label id="image-drop" class="dropzone flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-md px-6 py-10 text-center cursor-pointer hover:border-primary/60 transition-colors">
-                <span class="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">add_photo_alternate</span>
+              <label id="image-drop" class="dropzone flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-lg px-6 py-12 text-center cursor-pointer hover:border-primary/60">
+                <span class="dz-icon" aria-hidden="true"><span class="material-symbols-outlined text-[32px]">add_photo_alternate</span></span>
                 <span class="text-title-md text-on-surface">Drop images here or click to choose</span>
                 <span class="text-body-sm text-on-surface-variant">JPG or PNG · you can add more later</span>
                 <input id="image-input" type="file" accept="image/jpeg,image/png" multiple class="sr-only">
@@ -464,9 +549,9 @@
 
             <div class="xl:col-span-5 flex flex-col gap-6">
               <section class="card p-6 flex flex-col gap-4 reveal" style="animation-delay:.06s">
-                <h2 class="text-headline-sm text-on-surface">Spelled word</h2>
-                <div class="min-h-[64px] rounded bg-surface-container-low border border-outline-variant px-4 py-3">
-                  <p id="image-word" class="text-headline-lg font-mono text-on-surface break-all tracking-wider"></p>
+                <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">abc</span>Spelled word</h2>
+                <div class="min-h-[72px] rounded-md inset border px-4 py-3">
+                  <p id="image-word" class="result-word brand-grad font-mono break-all tracking-wider"></p>
                   <p id="image-word-empty" class="text-body-sm text-on-surface-variant">Your spelled word will appear here.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -475,7 +560,7 @@
                 </div>
               </section>
               <section class="card p-6 flex flex-col gap-3 reveal" style="animation-delay:.1s">
-                <h2 class="text-headline-sm text-on-surface">Letter frequency</h2>
+                <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">bar_chart</span>Letter frequency</h2>
                 <div id="image-freq" class="flex flex-col gap-2 text-body-sm text-on-surface-variant">Run an analysis to see how often each letter appears.</div>
               </section>
             </div>
@@ -484,23 +569,35 @@
 
         <!-- ============================ ADMIN ============================ -->
         <section id="page-admin" class="page hidden flex-col gap-6">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="flex flex-col gap-1">
-              <h1 class="text-display-sm text-on-surface">Users &amp; activity</h1>
-              <p class="text-body-md text-on-surface-variant">Every account and how many predictions it has made.</p>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 reveal">
+              <div class="page-icon" style="background:linear-gradient(135deg,#A78BFA,#38BDF8);--glow:rgba(167,139,250,.8)"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">admin_panel_settings</span></div>
+              <div class="flex flex-col gap-1 min-w-0">
+                <h1 class="text-display-sm text-on-surface">Users &amp; <span class="brand-grad">activity</span></h1>
+                <p class="text-body-md text-on-surface-variant">Every account and how many predictions it has made.</p>
+              </div>
             </div>
             <button type="button" id="admin-refresh" class="btn-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>Refresh</button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 reveal">
-            <article class="kpi-card"><h2 class="text-label-md text-on-surface-variant">Accounts</h2><p id="adm-users" class="text-headline-lg text-on-surface tabular-nums">–</p></article>
-            <article class="kpi-card"><h2 class="text-label-md text-on-surface-variant">Image predictions</h2><p id="adm-images" class="text-headline-lg text-on-surface tabular-nums">–</p></article>
-            <article class="kpi-card"><h2 class="text-label-md text-on-surface-variant">Video predictions</h2><p id="adm-videos" class="text-headline-lg text-on-surface tabular-nums">–</p></article>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 reveal" style="animation-delay:.05s">
+            <article class="kpi-card lift" style="--accent:#A78BFA;--accent-soft:rgba(167,139,250,.15);--accent-line:rgba(167,139,250,.32)">
+              <header class="flex items-center justify-between gap-3"><h2 class="text-label-md text-on-surface-variant">Accounts</h2><span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span></span></header>
+              <p class="kpi-value text-on-surface tabular-nums" id="adm-users">–</p>
+            </article>
+            <article class="kpi-card lift" style="--accent:#10B981;--accent-soft:rgba(16,185,129,.15);--accent-line:rgba(16,185,129,.32)">
+              <header class="flex items-center justify-between gap-3"><h2 class="text-label-md text-on-surface-variant">Image predictions</h2><span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">image</span></span></header>
+              <p class="kpi-value text-on-surface tabular-nums" id="adm-images">–</p>
+            </article>
+            <article class="kpi-card lift" style="--accent:#38BDF8;--accent-soft:rgba(56,189,248,.15);--accent-line:rgba(56,189,248,.32)">
+              <header class="flex items-center justify-between gap-3"><h2 class="text-label-md text-on-surface-variant">Video predictions</h2><span class="kpi-icon"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">movie</span></span></header>
+              <p class="kpi-value text-on-surface tabular-nums" id="adm-videos">–</p>
+            </article>
           </div>
 
           <section class="card overflow-hidden flex flex-col reveal" style="animation-delay:.06s">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-outline-variant">
-              <h2 class="text-headline-sm text-on-surface">Directory</h2>
+              <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">contacts</span>Directory</h2>
               <div class="relative w-full sm:w-64">
                 <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
                 <input type="search" id="admin-search" aria-label="Search users" placeholder="Search users…" class="field w-full h-9 pl-9 pr-3 rounded border text-body-sm">
@@ -509,7 +606,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse min-w-[640px]">
                 <thead>
-                  <tr class="border-b border-outline-variant bg-surface-container-low">
+                  <tr class="border-b border-outline-variant inset">
                     <th class="sort-th" data-sort="username">User</th>
                     <th class="sort-th text-right" data-sort="image_predictions">Images</th>
                     <th class="sort-th text-right" data-sort="video_predictions">Videos</th>
@@ -605,6 +702,21 @@
       speechSynthesis.speak(u);
     }
 
+    // Animated number count-up for KPI tiles
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function countTo(el, value) {
+      if (value == null) { el.textContent = '–'; return; }
+      const target = Number(value) || 0;
+      if (reduceMotion || target === 0) { el.textContent = fmt(target); return; }
+      const start = performance.now(), dur = 900;
+      const tick = now => {
+        const t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmt(Math.round(target * eased));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
     // ---------- state ----------
     const state = {
       user: sessionStorage.getItem('foster.user'),
@@ -654,10 +766,10 @@
       const s = state.status;
       $('#api-version').textContent = s ? `API v${s.version}` : '';
       const card = (icon, title, detail, ok) => `
-        <div class="rounded bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-2">
+        <div class="rounded-md inset border p-4 flex flex-col gap-2 lift">
           <div class="flex items-center justify-between">
-            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">${icon}</span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm ${ok ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container'}">${ok ? 'Loaded' : 'Unavailable'}</span>
+            <span class="kpi-icon" style="width:34px;height:34px"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">${icon}</span></span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-label-sm ${ok ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container'}"><span class="live-dot ${ok ? '' : 'off'}" style="width:6px;height:6px"></span>${ok ? 'Loaded' : 'Unavailable'}</span>
           </div>
           <span class="text-title-md text-on-surface">${title}</span>
           <span class="text-body-sm text-on-surface-variant">${detail}</span>
@@ -667,9 +779,13 @@
         card('spellcheck', 'Alphabet CNN', `${cnnN} classes · 96×96 RGB input`, !!s?.cnn_model_loaded) +
         card('timeline', 'Word LSTM', `${lstmN} words · 30 frames × 126 landmarks`, !!s?.lstm_model_loaded) +
         card('back_hand', 'MediaPipe hands', 'Tracks up to 2 hands per frame', !!s?.mediapipe_loaded);
+      const loaded = [s?.cnn_model_loaded, s?.lstm_model_loaded, s?.mediapipe_loaded].filter(Boolean).length;
+      $('#hero-models').textContent = s ? `${loaded}/3 models loaded` : 'Models unavailable';
+      $('#hero-api').textContent = s ? 'API online' : 'API offline';
+      $('#hero-live').classList.toggle('off', !s);
       const vocab = s?.lstm_classes || [];
       $('#vocab-chips').innerHTML = vocab.length
-        ? vocab.map(w => `<span class="px-2 py-1 rounded-full bg-surface-container border border-outline-variant text-label-md text-on-surface-container-low">${esc(w)}</span>`).join('')
+        ? vocab.map(w => `<span class="vocab-chip px-2.5 py-1 rounded-full inset border text-label-md text-on-surface-container-low">${esc(w)}</span>`).join('')
         : '<span class="text-body-sm text-on-surface-variant">Start the API to see the vocabulary.</span>';
     }
 
@@ -696,7 +812,8 @@
     async function loadOverview() {
       const h = new Date().getHours();
       const part = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
-      $('#greeting').textContent = `Good ${part}, ${state.user}`;
+      $('#greeting').innerHTML = `Good ${part}, <span class="brand-grad">${esc(state.user)}</span>`;
+      drawHand('#hand-art-dash', 'handGradDash');
       $('#greeting-sub').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
       renderActivity();
       const [stats, count] = await Promise.all([
@@ -704,10 +821,10 @@
         api('/api/users/count'),
       ]);
       const d = stats.ok ? stats.data : {};
-      $('#kpi-images').textContent = stats.ok ? fmt(d.image_predictions) : '–';
-      $('#kpi-videos').textContent = stats.ok ? fmt(d.video_predictions) : '–';
-      $('#kpi-total').textContent = stats.ok ? fmt(d.total_predictions) : '–';
-      $('#kpi-users').textContent = count.ok ? fmt(count.data.user_count) : '–';
+      countTo($('#kpi-images'), stats.ok ? d.image_predictions : null);
+      countTo($('#kpi-videos'), stats.ok ? d.video_predictions : null);
+      countTo($('#kpi-total'), stats.ok ? d.total_predictions : null);
+      countTo($('#kpi-users'), count.ok ? count.data.user_count : null);
     }
 
     // ---------- video ----------
@@ -764,12 +881,12 @@
       box.innerHTML = `
         <div class="flex flex-col gap-3">
           <div class="flex items-baseline justify-between gap-3">
-            <span class="text-headline-lg ${sign ? 'text-on-surface' : 'text-on-surface-variant'}">${sign ? esc(sign) : (r.data.frames_with_hands === 0 ? 'No hands detected' : 'No confident sign')}</span>
+            <span class="pop ${sign ? 'result-word brand-grad' : 'text-headline-lg text-on-surface-variant'}">${sign ? esc(sign) : (r.data.frames_with_hands === 0 ? 'No hands detected' : 'No confident sign')}</span>
             <span class="font-mono text-mono-sm text-on-surface-variant">${frames_processed ?? 30} frames</span>
           </div>
           <div>
             <div class="flex justify-between text-label-md text-on-surface-variant mb-1"><span>Confidence</span><span class="tabular-nums">${pct}%</span></div>
-            <div class="h-2 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full ${confidence > 0.4 ? 'bg-primary' : 'bg-secondary'}" style="width:${Math.min(100, pct)}%"></div></div>
+            <div class="h-2.5 rounded-full inset border overflow-hidden"><div class="h-full rounded-full bar-fill ${confidence > 0.4 ? '' : 'warn'}" style="width:${Math.min(100, pct)}%"></div></div>
             <p class="mt-2 text-body-sm text-on-surface-variant">Signs below 40% confidence are not added to the sentence.</p>
           </div>
         </div>`;
@@ -809,7 +926,9 @@
         </li>`).join('');
     }
     function renderSpelled() {
-      $('#image-word').textContent = state.spelled;
+      const w = $('#image-word');
+      if (w.textContent !== state.spelled) { w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
+      w.textContent = state.spelled;
       $('#image-word-empty').classList.toggle('hidden', !!state.spelled);
       const counts = {};
       [...state.spelled].filter(c => c.trim()).forEach(c => counts[c] = (counts[c] || 0) + 1);
@@ -818,7 +937,7 @@
       $('#image-freq').innerHTML = entries.length ? entries.map(([c, k]) => `
         <div class="flex items-center gap-3">
           <span class="w-5 font-mono text-mono-sm text-on-surface">${esc(c)}</span>
-          <div class="flex-1 h-2 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-primary" style="width:${(k / max) * 100}%"></div></div>
+          <div class="flex-1 h-2.5 rounded-full inset border overflow-hidden"><div class="h-full rounded-full bar-fill" style="width:${(k / max) * 100}%"></div></div>
           <span class="w-6 text-right tabular-nums text-on-surface-variant">${k}</span>
         </div>`).join('')
         : 'Run an analysis to see how often each letter appears.';
@@ -854,9 +973,9 @@
       }
       state.adminUsers = r.data.users || [];
       const sum = k => state.adminUsers.reduce((a, u) => a + (u[k] || 0), 0);
-      $('#adm-users').textContent = fmt(state.adminUsers.length);
-      $('#adm-images').textContent = fmt(sum('image_predictions'));
-      $('#adm-videos').textContent = fmt(sum('video_predictions'));
+      countTo($('#adm-users'), state.adminUsers.length);
+      countTo($('#adm-images'), sum('image_predictions'));
+      countTo($('#adm-videos'), sum('video_predictions'));
       renderAdmin();
     }
     function renderAdmin() {
@@ -905,7 +1024,7 @@
       if (!PAGES[page]) { page = 'dashboard'; history.replaceState(null, '', '#dashboard'); }
       $$('.page').forEach(p => { p.classList.add('hidden'); p.classList.remove('flex'); });
       const el = $('#page-' + page);
-      el.classList.remove('hidden'); el.classList.add('flex');
+      el.classList.remove('hidden', 'page-enter'); el.classList.add('flex'); void el.offsetWidth; el.classList.add('page-enter');
       $$('[data-nav]').forEach(a => {
         const on = a.dataset.nav === page;
         a.classList.toggle('active', on);
@@ -1028,17 +1147,18 @@
     }));
     $$('[data-goto-tab]').forEach(b => b.addEventListener('click', () => setAuthTab(b.dataset.gotoTab)));
 
-    // Hand skeleton (21 MediaPipe landmarks) for the login brand panel
-    (function drawHand() {
-      const svg = $('#hand-art'); if (!svg) return;
+    // Hand skeleton (21 MediaPipe landmarks), used on the login panel and the dashboard banner
+    function drawHand(sel, gid) {
+      const svg = $(sel); if (!svg) return;
       const P = [[100,232],[68,208],[50,182],[38,156],[28,132],[82,142],[78,106],[76,80],[74,56],[104,136],[105,96],[106,68],[107,42],
                  [126,142],[132,106],[136,80],[139,58],[146,154],[157,128],[164,108],[170,88]];
       const E = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
       const tips = new Set([4,8,12,16,20]);
-      svg.innerHTML = '<defs><linearGradient id="handGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>' +
-        E.map(([a, b], i) => `<line class="hand-line" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" style="animation-delay:${(i * 0.05).toFixed(2)}s"/>`).join('') +
+      svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>` +
+        E.map(([a, b], i) => `<line class="hand-line" style="stroke:url(#${gid});animation-delay:${(i * 0.05).toFixed(2)}s" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('') +
         P.map(([x, y], i) => `<circle class="hand-dot${tips.has(i) ? ' tip' : ''}" cx="${x}" cy="${y}" r="${tips.has(i) ? 4.5 : 3.6}" style="animation-delay:${(i * 0.11).toFixed(2)}s"/>`).join('');
-    })();
+    }
+    drawHand('#hand-art', 'handGrad');
 
     // ---------- boot ----------
     setAuthTab('login');
