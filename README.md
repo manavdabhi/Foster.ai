@@ -1,4 +1,20 @@
+<p align="center"><img src="installer/foster.png" width="96" alt="Foster.ai logo"></p>
+
 # Foster.ai - ASL Text to Speech Translator
+
+## Download for Windows
+
+**[⬇ Download FosterAI-Setup.exe](https://github.com/manavdabhi/Foster.ai/raw/main/release/FosterAI-Setup.exe)** (about 41 MB, Windows 10/11, 64-bit)
+
+1. Run `FosterAI-Setup.exe`. It does not need administrator rights or a Python installation.
+2. Setup brings its own Python 3.12 and downloads the AI libraries (about 1 GB, so keep the internet on). A window shows the progress; it takes about 5 minutes.
+3. Open **Foster.ai** from the Start menu or the desktop shortcut. It opens in your browser when the models have loaded. Close the black Foster.ai window to stop it.
+
+The installer does not use or change any Python already on the PC, and it fixes the common Windows problems that stop the app from starting: a Python version TensorFlow does not support, a `PATH` without `C:\Windows\System32` (the `msvcp140_1.dll` error), a missing Visual C++ runtime, and port 5000 already being in use. Uninstall it from **Settings > Apps** like any other program.
+
+Windows SmartScreen may warn that the installer is from an unknown publisher, because it is not code-signed. Select **More info > Run anyway**.
+
+---
 
 A Deep Learning-based American Sign Language (ASL) recognition system that converts sign language gestures into text and speech. The project features a CNN model for alphabet recognition and an LSTM model for dynamic sign language translation.
 
@@ -7,22 +23,22 @@ A Deep Learning-based American Sign Language (ASL) recognition system that conve
 - **CNN Alphabet Recognition**: Recognize hand-spelled ASL alphabet characters (A-Z, space, delete, nothing)
 - **LSTM Video Translation**: Translate dynamic sign language gestures into words (20 common ASL signs)
 - **REST API Backend**: Flask-based API serving AI models
-- **Streamlit Frontend**: Interactive web UI with webcam capture and file upload
-- **Text-to-Speech**: Offline speech synthesis using pyttsx3
+- **Web UI**: Single-page dashboard (Northwind design system, Tailwind) served by Flask, with video and image upload, a users table and a light/dark theme
+- **Text-to-Speech**: Spoken output through the browser's built-in speech engine
 - **User Tracking**: SQLite database for user management and prediction statistics
 
 ## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Streamlit Frontend                        │
-│  (code/app/app.py) - Interactive UI with predictions       │
+│                    Web UI (browser)                          │
+│  (code/web/index.html) - served by Flask at /              │
 └───────────────────────┬───────────────────────────────────┘
-                          │
+                          │  fetch /api/...
                           ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    Flask REST API                            │
-│  (code/api/api.py) - Serves CNN and LSTM models            │
+│  (code/api/api.py) - Serves the UI, CNN and LSTM models     │
 └───────────────────────┬───────────────────────────────────┘
                           │
        ┌──────────────────┴──────────────────┐
@@ -40,12 +56,9 @@ asl_text_to_speech/
 ├── code/
 │   ├── api/           # Flask REST API backend
 │   │   └── api.py
-│   ├── app/           # Streamlit frontend
-│   │   ├── app.py
-│   │   ├── auth.py
-│   │   ├── ui.py
-│   │   ├── video_logic.py
-│   │   └── image_logic.py
+│   ├── web/           # Web UI (single HTML file, no build step)
+│   │   └── index.html
+│   ├── data/          # SQLite user database (created on first run)
 │   ├── model/         # Deep learning models
 │   │   ├── asl_alphabet_upgraded.h5  # CNN model
 │   │   ├── wlasl20_lstm.h5           # LSTM model
@@ -55,19 +68,21 @@ asl_text_to_speech/
 │   └── config.py     # Portable configuration
 ├── dataset/          # Training data (not included)
 ├── diagrams/         # Architecture diagrams
-├── start.bat         # Windows startup script
+├── installer/        # Windows installer source (Inno Setup + setup script)
+├── release/          # Built FosterAI-Setup.exe
+├── start.bat         # Windows startup script for developers
 ├── requirements.txt  # Python dependencies
 └── README.md         # This file
 ```
 
 ## Requirements
 
-- Python 3.8+
-- OpenCV
-- TensorFlow 2.10+
-- MediaPipe
-- Flask
-- Streamlit
+Only needed when running from source (the Windows installer takes care of these):
+
+- Python 3.10, 3.11 or 3.12 (TensorFlow has no build for newer Python versions)
+- The packages in `requirements.txt` (TensorFlow, MediaPipe, OpenCV, Flask, bcrypt)
+- On Windows, the Microsoft Visual C++ Redistributable (x64)
+- A modern browser (the UI loads Tailwind and fonts from a CDN, so it needs internet access)
 
 ## Installation
 
@@ -106,35 +121,53 @@ Both models are included in the repository and ready to use.
 
 ## Running the Application
 
-### Using the Windows batch script
-```cmd
-start.bat
-```
+### Windows installer
+See [Download for Windows](#download-for-windows) above.
 
-### Or start services manually
+### From source, one click (Windows)
+Double-click `start.bat`. The first time, it finds Python 3.10-3.12 through the `py` launcher, creates a `venv` folder and installs `requirements.txt`. It starts the server (using `venv` or `.venv` if one exists in the project folder), waits until the AI models have loaded, then opens Foster.ai in your browser. If the server is already running, it just opens the browser.
 
-**Terminal 1: Start Flask API**
+### Or start it manually
 ```bash
 python code/api/api.py
 ```
 
-**Terminal 2: Start Streamlit UI**
-```bash
-streamlit run code/app/app.py
-```
+Then open `http://127.0.0.1:5000` in your browser. One process serves both the API and the UI.
 
-Then open `http://127.0.0.1:5000` in your browser.
+If you used the old Streamlit version, the user database at `code/app/users.db` is moved to `code/data/users.db` the first time the API starts.
+
+## Building the installer
+
+1. Install [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+2. Run:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File installer\build.ps1
+   ```
+   It downloads the official Python 3.12 embeddable package (checksum-verified) and `get-pip.py` into `installer/cache/`, then writes `installer/Output/FosterAI-Setup.exe`. Copy that to `release/` to publish it.
+
+How it fits together:
+
+| File | Role |
+|------|------|
+| `installer/FosterAI.iss` | Inno Setup script: per-user install, shortcuts, uninstaller |
+| `installer/setup.ps1` | Runs after the files are copied: unpacks Python, installs pip and the pinned packages, installs the Visual C++ runtime if missing, checks everything imports. Running the installer again repairs a broken install. |
+| `installer/requirements-installer.txt` | Exact package versions the installer uses |
+| `installer/launcher.py` | What the shortcuts run: fixes `PATH`, picks a free port (5000-5010), starts the server, opens the browser when the models are ready |
+| `installer/make_icon.py` | Regenerates `foster.ico` |
 
 ## API Endpoints
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/status` | GET | Check backend and model status |
+| `/` | GET | Web UI |
+| `/api/status` | GET | Backend and model status, plus class lists |
 | `/api/auth/signup` | POST | Create new user |
 | `/api/auth/login` | POST | Authenticate user |
 | `/api/predict/image` | POST | Upload images for prediction |
 | `/api/predict/video` | POST | Upload video for prediction |
 | `/api/users/stats/<username>` | GET | Get user statistics |
+| `/api/users/count` | GET | Number of registered users |
+| `/api/users/all` | GET | All users with prediction counts |
 
 ## Model Details
 
