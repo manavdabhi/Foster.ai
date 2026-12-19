@@ -4,6 +4,18 @@ import shutil
 import sqlite3
 import tempfile
 import sys
+
+# TensorFlow looks up the Visual C++ runtime (msvcp140_1.dll) through PATH.
+# If Windows' own folders have dropped out of PATH, it fails even though the
+# runtime is installed, so put them back for this process before importing it.
+if os.name == 'nt':
+    _win = os.environ.get('SystemRoot', r'C:\Windows')
+    _path = os.environ.get('PATH', '')
+    _have = {p.rstrip('\\').lower() for p in _path.split(';') if p}
+    _missing = [d for d in (os.path.join(_win, 'System32'), _win) if d.lower() not in _have]
+    if _missing:
+        os.environ['PATH'] = ';'.join(_missing + [_path])
+
 import bcrypt
 import cv2
 import numpy as np
