@@ -83,6 +83,24 @@
     html.light .field{background-color:#FFFFFF!important;color:#0F172A!important;border-color:#E2E8F0!important}
     .field::placeholder{color:#94A3B8}
     .field:focus{border-color:#10B981!important;box-shadow:0 0 0 1px rgba(16,185,129,.4)!important}
+    /* Brand */
+    .brand-grad{background-image:linear-gradient(120deg,#34D399 0%,#10B981 45%,#38BDF8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    html.light .brand-grad{background-image:linear-gradient(120deg,#059669 0%,#0D9488 50%,#0284C7 100%)}
+    .logo-tile{background:linear-gradient(135deg,#10B981 0%,#0EA5E9 100%);box-shadow:0 0 0 1px rgba(16,185,129,.45),0 10px 28px -8px rgba(16,185,129,.7)}
+    .btn-glow{background:linear-gradient(135deg,#10B981 0%,#059669 100%);box-shadow:0 10px 24px -10px rgba(16,185,129,.8);transition:filter .15s,transform .15s}
+    .btn-glow:hover{filter:brightness(1.08)} .btn-glow:active{transform:translateY(1px)}
+    .auth-card{box-shadow:0 24px 60px -24px rgba(0,0,0,.6)}
+    html.light .auth-card{box-shadow:0 24px 60px -28px rgba(15,23,42,.25)}
+    .hero-bg{position:absolute;inset:0;background:radial-gradient(640px 420px at 12% 8%,rgba(16,185,129,.20),transparent 62%),radial-gradient(560px 420px at 92% 92%,rgba(56,189,248,.16),transparent 62%)}
+    .hero-bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 35% 45%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at 35% 45%,#000 25%,transparent 75%)}
+    html.light .hero-bg::after{background-image:linear-gradient(rgba(15,23,42,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.06) 1px,transparent 1px)}
+    /* Animated hand landmarks on the login screen */
+    .hand-line{fill:none;stroke:url(#handGrad);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:hand-draw 1.4s cubic-bezier(.2,0,0,1) forwards}
+    .hand-dot{fill:#0E1524;stroke:#10B981;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:hand-pulse 2.6s ease-in-out infinite}
+    .hand-dot.tip{fill:#10B981;stroke:#A7F3D0}
+    html.light .hand-dot{fill:#FFFFFF}
+    @keyframes hand-draw{to{stroke-dashoffset:0}}
+    @keyframes hand-pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.35);opacity:1}}
     @keyframes nw-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     .reveal{animation:nw-rise .45s cubic-bezier(.2,0,0,1) both}
     @keyframes spin{to{transform:rotate(360deg)}}
@@ -96,68 +114,122 @@
 <body class="bg-background text-on-background font-body antialiased selection:bg-primary/30">
 
   <!-- ============================ AUTH SCREEN ============================ -->
-  <div id="auth-screen" class="min-h-screen hidden items-center justify-center px-4 py-10">
-    <div class="w-full max-w-md reveal">
-      <div class="flex items-center gap-3 mb-6 justify-center">
-        <div class="w-10 h-10 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
-          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">sign_language</span>
+  <div id="auth-screen" class="min-h-screen hidden flex-col lg:flex-row">
+
+    <!-- Brand panel -->
+    <section class="auth-hero relative overflow-hidden lg:w-[54%] px-6 sm:px-10 lg:px-16 py-10 lg:py-14 flex flex-col justify-between gap-10 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <svg id="hand-art" class="hidden min-[1600px]:block absolute right-10 min-[1850px]:right-20 top-1/2 -translate-y-1/2 w-[270px] min-[1850px]:w-[330px] h-auto" viewBox="0 0 200 250" aria-hidden="true"></svg>
+
+      <div class="relative flex items-center justify-center lg:justify-start gap-4 reveal">
+        <div class="logo-tile w-14 h-14 lg:w-16 lg:h-16 rounded-lg flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[32px] lg:text-[36px] text-white" aria-hidden="true">sign_language</span>
         </div>
         <div class="flex flex-col">
-          <span class="text-headline-sm text-on-surface">Foster.ai</span>
-          <span class="text-label-sm uppercase text-on-surface-variant">ASL to text &amp; speech</span>
+          <span class="text-[34px] lg:text-[44px] leading-none font-bold tracking-tight text-on-surface">Foster<span class="brand-grad">.ai</span></span>
+          <span class="mt-1.5 text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.22em] text-primary">ASL to text &amp; speech</span>
         </div>
       </div>
 
-      <div class="bg-surface border border-outline-variant rounded-md p-6 flex flex-col gap-5">
-        <div role="tablist" aria-label="Account" class="grid grid-cols-2 p-1 rounded bg-surface-container-low border border-outline-variant">
-          <button type="button" role="tab" data-auth-tab="login" class="auth-tab px-3 py-1.5 rounded-sm text-label-lg">Log in</button>
-          <button type="button" role="tab" data-auth-tab="signup" class="auth-tab px-3 py-1.5 rounded-sm text-label-lg">Sign up</button>
-        </div>
-
-        <form id="login-form" class="flex flex-col gap-4" novalidate>
-          <div>
-            <h1 class="text-headline-sm text-on-surface">Welcome back</h1>
-            <p class="text-body-sm text-on-surface-variant">Log in to translate signs and track your activity.</p>
-          </div>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-label-md text-on-surface-variant">Username</span>
-            <input name="username" autocomplete="username" class="field h-10 px-3 rounded border text-body-md">
-          </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-label-md text-on-surface-variant">Password</span>
-            <input name="password" type="password" autocomplete="current-password" class="field h-10 px-3 rounded border text-body-md">
-          </label>
-          <p class="form-error hidden text-body-sm text-error" role="alert"></p>
-          <button type="submit" class="h-10 rounded bg-primary text-on-primary text-label-lg hover:bg-primary/90 inline-flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>Log in
-          </button>
-        </form>
-
-        <form id="signup-form" class="hidden flex-col gap-4" novalidate>
-          <div>
-            <h1 class="text-headline-sm text-on-surface">Create an account</h1>
-            <p class="text-body-sm text-on-surface-variant">Your prediction counts are saved to your account.</p>
-          </div>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-label-md text-on-surface-variant">Choose username</span>
-            <input name="username" autocomplete="username" class="field h-10 px-3 rounded border text-body-md">
-          </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-label-md text-on-surface-variant">Choose password</span>
-            <input name="password" type="password" autocomplete="new-password" class="field h-10 px-3 rounded border text-body-md">
-          </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-label-md text-on-surface-variant">Confirm password</span>
-            <input name="confirm" type="password" autocomplete="new-password" class="field h-10 px-3 rounded border text-body-md">
-          </label>
-          <p class="form-error hidden text-body-sm text-error" role="alert"></p>
-          <button type="submit" class="h-10 rounded bg-primary text-on-primary text-label-lg hover:bg-primary/90 inline-flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>Create account
-          </button>
-        </form>
+      <div class="relative hidden lg:flex flex-col gap-8 max-w-md reveal" style="animation-delay:.08s">
+        <h2 class="text-[48px] leading-[1.05] font-bold tracking-tight text-on-surface">Sign it.<br><span class="brand-grad">See it.</span><br>Hear it.</h2>
+        <p class="text-[16px] leading-7 text-on-surface-variant">Foster.ai reads American Sign Language from your videos and photos, turns it into text, and speaks it out loud.</p>
+        <ul class="flex flex-col gap-4">
+          <li class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-md bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span></span>
+            <span class="flex flex-col"><span class="text-title-md text-on-surface">Whole-word video signs</span><span class="text-body-sm text-on-surface-variant">Tracks both hands across 30 frames to recognise 20 common words.</span></span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">spellcheck</span></span>
+            <span class="flex flex-col"><span class="text-title-md text-on-surface">Finger-spelled alphabet</span><span class="text-body-sm text-on-surface-variant">Reads A to Z from photos and joins the letters into words.</span></span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span></span>
+            <span class="flex flex-col"><span class="text-title-md text-on-surface">Spoken out loud</span><span class="text-body-sm text-on-surface-variant">Every translation can be read aloud with one click.</span></span>
+          </li>
+        </ul>
       </div>
-      <p id="auth-backend" class="mt-4 text-center text-body-sm text-on-surface-variant"></p>
-    </div>
+
+      <dl class="relative hidden lg:grid grid-cols-3 gap-6 max-w-md reveal" style="animation-delay:.16s">
+        <div><dt class="text-label-sm uppercase text-on-surface-variant">Words</dt><dd class="text-headline-lg text-on-surface tabular-nums">20</dd></div>
+        <div><dt class="text-label-sm uppercase text-on-surface-variant">Letters &amp; signs</dt><dd class="text-headline-lg text-on-surface tabular-nums">29</dd></div>
+        <div><dt class="text-label-sm uppercase text-on-surface-variant">Hand points</dt><dd class="text-headline-lg text-on-surface tabular-nums">42</dd></div>
+      </dl>
+    </section>
+
+    <!-- Form panel -->
+    <section class="flex-1 flex items-center justify-center px-4 sm:px-8 py-10 lg:py-14">
+      <div class="w-full max-w-md reveal" style="animation-delay:.05s">
+        <div class="auth-card bg-surface border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-6">
+          <div role="tablist" aria-label="Account" class="grid grid-cols-2 p-1 rounded-md bg-surface-container-low border border-outline-variant">
+            <button type="button" role="tab" data-auth-tab="login" class="auth-tab px-3 py-2 rounded text-label-lg">Log in</button>
+            <button type="button" role="tab" data-auth-tab="signup" class="auth-tab px-3 py-2 rounded text-label-lg">Sign up</button>
+          </div>
+
+          <form id="login-form" class="flex flex-col gap-5" novalidate>
+            <div class="flex flex-col gap-1">
+              <h1 class="text-headline-lg text-on-surface">Welcome back</h1>
+              <p class="text-body-md text-on-surface-variant">Log in to translate signs and track your activity.</p>
+            </div>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-label-md text-on-surface-variant">Username</span>
+              <span class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+                <input name="username" autocomplete="username" placeholder="Your username" class="field w-full h-11 pl-10 pr-3 rounded-md border text-body-md">
+              </span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-label-md text-on-surface-variant">Password</span>
+              <span class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+                <input name="password" type="password" autocomplete="current-password" placeholder="Your password" class="field w-full h-11 pl-10 pr-11 rounded-md border text-body-md">
+                <button type="button" data-toggle-pw aria-label="Show password" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span></button>
+              </span>
+            </label>
+            <p class="form-error hidden text-body-sm text-error" role="alert"></p>
+            <button type="submit" class="btn-glow h-11 rounded-md text-on-primary text-label-lg inline-flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>Log in
+            </button>
+            <p class="text-body-sm text-on-surface-variant text-center">New here? <button type="button" data-goto-tab="signup" class="text-primary font-semibold hover:underline">Create an account</button></p>
+          </form>
+
+          <form id="signup-form" class="hidden flex-col gap-5" novalidate>
+            <div class="flex flex-col gap-1">
+              <h1 class="text-headline-lg text-on-surface">Create an account</h1>
+              <p class="text-body-md text-on-surface-variant">Your prediction counts are saved to your account.</p>
+            </div>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-label-md text-on-surface-variant">Choose username</span>
+              <span class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+                <input name="username" autocomplete="username" placeholder="Pick a username" class="field w-full h-11 pl-10 pr-3 rounded-md border text-body-md">
+              </span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-label-md text-on-surface-variant">Choose password</span>
+              <span class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+                <input name="password" type="password" autocomplete="new-password" placeholder="Create a password" class="field w-full h-11 pl-10 pr-11 rounded-md border text-body-md">
+                <button type="button" data-toggle-pw aria-label="Show password" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span></button>
+              </span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-label-md text-on-surface-variant">Confirm password</span>
+              <span class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock_reset</span>
+                <input name="confirm" type="password" autocomplete="new-password" placeholder="Type it again" class="field w-full h-11 pl-10 pr-3 rounded-md border text-body-md">
+              </span>
+            </label>
+            <p class="form-error hidden text-body-sm text-error" role="alert"></p>
+            <button type="submit" class="btn-glow h-11 rounded-md text-on-primary text-label-lg inline-flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>Create account
+            </button>
+            <p class="text-body-sm text-on-surface-variant text-center">Already have an account? <button type="button" data-goto-tab="login" class="text-primary font-semibold hover:underline">Log in</button></p>
+          </form>
+        </div>
+        <p id="auth-backend" class="mt-4 text-center text-body-sm text-on-surface-variant"></p>
+      </div>
+    </section>
   </div>
 
   <!-- ============================ APP SHELL ============================ -->
@@ -166,14 +238,14 @@
 
     <aside id="sidebar" aria-label="Primary navigation" class="fixed inset-y-0 left-0 z-40 w-64 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200">
       <div class="flex flex-col gap-6 p-4">
-        <div class="flex items-center justify-between px-2 pt-1">
-          <a href="#overview" class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sign_language</span>
+        <div class="flex items-center justify-between px-1 pt-2 pb-2 border-b border-outline-variant">
+          <a href="#dashboard" class="flex items-center gap-2">
+            <div class="logo-tile w-11 h-11 rounded-md flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px] text-white" aria-hidden="true">sign_language</span>
             </div>
             <div class="flex flex-col">
-              <span class="text-title-md text-on-surface tracking-tight">Foster.ai</span>
-              <span class="text-label-sm text-on-surface-variant uppercase">ASL Translator</span>
+              <span class="text-[22px] leading-none font-bold tracking-tight text-on-surface">Foster<span class="brand-grad">.ai</span></span>
+              <span class="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-primary">ASL Translator</span>
             </div>
           </a>
           <button type="button" class="lg:hidden w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container" aria-label="Close navigation" data-close-sidebar>
@@ -184,7 +256,7 @@
         <nav class="flex flex-col gap-6">
           <div class="flex flex-col gap-1">
             <span class="px-2 pb-1 text-label-sm uppercase text-on-surface-variant">Core</span>
-            <a href="#overview" data-nav="overview" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span>Overview</span></a>
+            <a href="#dashboard" data-nav="dashboard" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
           </div>
           <div class="flex flex-col gap-1">
             <span class="px-2 pb-1 text-label-sm uppercase text-on-surface-variant">Translate</span>
@@ -239,8 +311,8 @@
 
       <main class="flex-1 px-4 lg:px-8 py-6 lg:py-8 max-w-[1440px] w-full mx-auto">
 
-        <!-- ============================ OVERVIEW ============================ -->
-        <section id="page-overview" class="page hidden flex-col gap-6">
+        <!-- ============================ DASHBOARD ============================ -->
+        <section id="page-dashboard" class="page hidden flex-col gap-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div class="flex flex-col gap-1">
               <h1 id="greeting" class="text-display-sm lg:text-display-lg text-on-surface"></h1>
@@ -825,12 +897,12 @@
     }
 
     // ---------- routing ----------
-    const PAGES = { overview: 'Overview', video: 'Video sign translation', image: 'Alphabet spelling', admin: 'Users & activity' };
+    const PAGES = { dashboard: 'Dashboard', video: 'Video sign translation', image: 'Alphabet spelling', admin: 'Users & activity' };
     function route() {
       if (!state.user) { showAuth(); return; }
       showApp();
       let page = location.hash.replace('#', '');
-      if (!PAGES[page]) { page = 'overview'; history.replaceState(null, '', '#overview'); }
+      if (!PAGES[page]) { page = 'dashboard'; history.replaceState(null, '', '#dashboard'); }
       $$('.page').forEach(p => { p.classList.add('hidden'); p.classList.remove('flex'); });
       const el = $('#page-' + page);
       el.classList.remove('hidden'); el.classList.add('flex');
@@ -842,7 +914,7 @@
       $('#page-crumb').textContent = PAGES[page];
       document.title = `${PAGES[page]} · Foster.ai`;
       toggleSidebar(false);
-      if (page === 'overview') loadOverview();
+      if (page === 'dashboard') loadOverview();
       if (page === 'admin') loadAdmin();
       if (page === 'video') renderTranscript();
       if (page === 'image') renderSpelled();
@@ -889,7 +961,7 @@
       state.user = r.data.username || username;
       sessionStorage.setItem('foster.user', state.user);
       f.reset();
-      location.hash = '#overview';
+      location.hash = '#dashboard';
       route();
     });
 
@@ -946,6 +1018,27 @@
       state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === 'username' ? 1 : -1) };
       renderAdmin();
     }));
+
+    $$('[data-toggle-pw]').forEach(b => b.addEventListener('click', () => {
+      const input = b.parentElement.querySelector('input');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.querySelector('.material-symbols-outlined').textContent = show ? 'visibility_off' : 'visibility';
+      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }));
+    $$('[data-goto-tab]').forEach(b => b.addEventListener('click', () => setAuthTab(b.dataset.gotoTab)));
+
+    // Hand skeleton (21 MediaPipe landmarks) for the login brand panel
+    (function drawHand() {
+      const svg = $('#hand-art'); if (!svg) return;
+      const P = [[100,232],[68,208],[50,182],[38,156],[28,132],[82,142],[78,106],[76,80],[74,56],[104,136],[105,96],[106,68],[107,42],
+                 [126,142],[132,106],[136,80],[139,58],[146,154],[157,128],[164,108],[170,88]];
+      const E = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+      const tips = new Set([4,8,12,16,20]);
+      svg.innerHTML = '<defs><linearGradient id="handGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>' +
+        E.map(([a, b], i) => `<line class="hand-line" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" style="animation-delay:${(i * 0.05).toFixed(2)}s"/>`).join('') +
+        P.map(([x, y], i) => `<circle class="hand-dot${tips.has(i) ? ' tip' : ''}" cx="${x}" cy="${y}" r="${tips.has(i) ? 4.5 : 3.6}" style="animation-delay:${(i * 0.11).toFixed(2)}s"/>`).join('');
+    })();
 
     // ---------- boot ----------
     setAuthTab('login');
