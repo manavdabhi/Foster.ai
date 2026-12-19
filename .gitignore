@@ -60,3 +60,7 @@ test/
 tests/
 other/
 doc/
+
+# Windows installer build files (installer/build.ps1 downloads/creates these)
+installer/cache/
+installer/Output/
