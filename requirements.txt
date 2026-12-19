@@ -1,3 +1,6 @@
+# Requires Python 3.10-3.12 (TensorFlow has no builds for newer Python).
+# Tested on Python 3.12 with tensorflow 2.22, keras 3.16, mediapipe 1.5, numpy 2.5, opencv 5.1.
+
 # Core dependencies
 tensorflow>=2.10.0
 numpy>=1.21.0
@@ -10,18 +13,11 @@ scikit-learn>=1.0.0
 opencv-python>=4.5.0
 mediapipe>=0.10.0
 
-# Web frameworks
+# Web server (serves the API and the web UI)
 flask>=2.0.0
-streamlit>=1.10.0
-
-# Text-to-speech
-pyttsx3>=2.90
 
 # Password hashing
 bcrypt>=4.0.0
-
-# HTTP requests
-requests>=2.25.0
 
 # Image processing
 pillow>=9.0.0
