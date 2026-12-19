@@ -458,5 +458,8 @@ def predict_video():
 
 
 if __name__ == '__main__':
-    print("[*] [Flask] Foster.ai starting: open http://127.0.0.1:5000 in your browser")
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    # FOSTER_HOST / FOSTER_PORT let the Windows launcher pick a free local port.
+    host = os.environ.get('FOSTER_HOST', '0.0.0.0')
+    port = int(os.environ.get('FOSTER_PORT', '5000'))
+    print(f"[*] [Flask] Foster.ai starting: open http://127.0.0.1:{port} in your browser")
+    app.run(host=host, port=port, debug=False)
