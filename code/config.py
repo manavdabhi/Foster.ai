@@ -7,8 +7,12 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(BASE_DIR)
 
-# Database path
-DB_PATH = os.path.join(BASE_DIR, 'app', 'users.db')
+# SQLite user database (moved out of the old Streamlit folder on first start)
+DB_PATH = os.path.join(BASE_DIR, 'data', 'users.db')
+LEGACY_DB_PATH = os.path.join(BASE_DIR, 'app', 'users.db')
+
+# Web UI served by Flask at http://127.0.0.1:5000
+WEB_DIR = os.path.join(BASE_DIR, 'web')
 
 # CNN model for alphabetical sign recognition
 CNN_MODEL_PATH = os.path.join(BASE_DIR, 'model', 'asl_alphabet_upgraded.h5')
@@ -20,6 +24,3 @@ WLASL20_CLASSES_PATH = os.path.join(BASE_DIR, 'model', 'wlasl20_class_names.json
 
 # MediaPipe Hand Landmarker model for keypoint extraction
 MP_MODEL_PATH = os.path.join(BASE_DIR, 'model', 'hand_landmarker.task')
-
-# Database path
-DB_PATH = os.path.join(BASE_DIR, 'app', 'users.db')

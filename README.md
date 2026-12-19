@@ -7,22 +7,22 @@ A Deep Learning-based American Sign Language (ASL) recognition system that conve
 - **CNN Alphabet Recognition**: Recognize hand-spelled ASL alphabet characters (A-Z, space, delete, nothing)
 - **LSTM Video Translation**: Translate dynamic sign language gestures into words (20 common ASL signs)
 - **REST API Backend**: Flask-based API serving AI models
-- **Streamlit Frontend**: Interactive web UI with webcam capture and file upload
-- **Text-to-Speech**: Offline speech synthesis using pyttsx3
+- **Web UI**: Single-page dashboard (Northwind design system, Tailwind) served by Flask, with video and image upload, a users table and a light/dark theme
+- **Text-to-Speech**: Spoken output through the browser's built-in speech engine
 - **User Tracking**: SQLite database for user management and prediction statistics
 
 ## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Streamlit Frontend                        │
-│  (code/app/app.py) - Interactive UI with predictions       │
+│                    Web UI (browser)                          │
+│  (code/web/index.html) - served by Flask at /              │
 └───────────────────────┬───────────────────────────────────┘
-                          │
+                          │  fetch /api/...
                           ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    Flask REST API                            │
-│  (code/api/api.py) - Serves CNN and LSTM models            │
+│  (code/api/api.py) - Serves the UI, CNN and LSTM models     │
 └───────────────────────┬───────────────────────────────────┘
                           │
        ┌──────────────────┴──────────────────┐
@@ -40,12 +40,9 @@ asl_text_to_speech/
 ├── code/
 │   ├── api/           # Flask REST API backend
 │   │   └── api.py
-│   ├── app/           # Streamlit frontend
-│   │   ├── app.py
-│   │   ├── auth.py
-│   │   ├── ui.py
-│   │   ├── video_logic.py
-│   │   └── image_logic.py
+│   ├── web/           # Web UI (single HTML file, no build step)
+│   │   └── index.html
+│   ├── data/          # SQLite user database (created on first run)
 │   ├── model/         # Deep learning models
 │   │   ├── asl_alphabet_upgraded.h5  # CNN model
 │   │   ├── wlasl20_lstm.h5           # LSTM model
@@ -67,7 +64,7 @@ asl_text_to_speech/
 - TensorFlow 2.10+
 - MediaPipe
 - Flask
-- Streamlit
+- A modern browser (the UI loads Tailwind and fonts from a CDN, so it needs internet access)
 
 ## Installation
 
@@ -106,35 +103,31 @@ Both models are included in the repository and ready to use.
 
 ## Running the Application
 
-### Using the Windows batch script
-```cmd
-start.bat
-```
+### One click (Windows)
+Double-click `start.bat`. It starts the server (using `venv` or `.venv` if one exists in the project folder), waits until the AI models have loaded, then opens Foster.ai in your browser. If the server is already running, it just opens the browser.
 
-### Or start services manually
-
-**Terminal 1: Start Flask API**
+### Or start it manually
 ```bash
 python code/api/api.py
 ```
 
-**Terminal 2: Start Streamlit UI**
-```bash
-streamlit run code/app/app.py
-```
+Then open `http://127.0.0.1:5000` in your browser. One process serves both the API and the UI.
 
-Then open `http://127.0.0.1:5000` in your browser.
+If you used the old Streamlit version, the user database at `code/app/users.db` is moved to `code/data/users.db` the first time the API starts.
 
 ## API Endpoints
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/status` | GET | Check backend and model status |
+| `/` | GET | Web UI |
+| `/api/status` | GET | Backend and model status, plus class lists |
 | `/api/auth/signup` | POST | Create new user |
 | `/api/auth/login` | POST | Authenticate user |
 | `/api/predict/image` | POST | Upload images for prediction |
 | `/api/predict/video` | POST | Upload video for prediction |
 | `/api/users/stats/<username>` | GET | Get user statistics |
+| `/api/users/count` | GET | Number of registered users |
+| `/api/users/all` | GET | All users with prediction counts |
 
 ## Model Details
 
