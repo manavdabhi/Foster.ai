@@ -7,6 +7,10 @@ set "CURL=%SystemRoot%\System32\curl.exe"
 set "PING=%SystemRoot%\System32\PING.EXE"
 set "PY=venv\Scripts\python.exe"
 
+rem Make sure Windows' own folders are on PATH (TensorFlow needs System32
+rem to find the Visual C++ runtime; some installers drop it from PATH).
+set "PATH=%SystemRoot%\System32;%SystemRoot%;%PATH%"
+
 rem Already running? Just open the browser.
 "%CURL%" -s -o nul "%URL%/api/status" && goto open
 
