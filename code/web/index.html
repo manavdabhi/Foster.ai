@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foster.ai — ASL to Text &amp; Speech</title>
+  <meta name="description" content="Foster.ai translates American Sign Language from images and video into text and speech.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'background': '#070B12', 'on-background': '#F1F5F9',
+            'surface': '#0E1524', 'on-surface': '#F1F5F9',
+            'surface-container-low': '#0A101C', 'on-surface-container-low': '#CBD5E1',
+            'surface-container': '#131C31', 'surface-container-high': '#18233C',
+            'on-surface-variant': '#94A3B8',
+            'outline': '#334155', 'outline-variant': '#1E293B',
+            'primary': '#10B981', 'on-primary': '#070B12',
+            'primary-container': '#064E3B', 'on-primary-container': '#A7F3D0',
+            'secondary': '#F59E0B', 'secondary-container': '#451A03', 'on-secondary-container': '#FDE68A',
+            'tertiary': '#38BDF8', 'tertiary-container': '#0C4A6E', 'on-tertiary-container': '#BAE6FD',
+            'error': '#FB7185', 'error-container': '#4C0519', 'on-error-container': '#FECDD3',
+          },
+          borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'full': '9999px' },
+          fontFamily: { 'body': ['"Inter"', 'sans-serif'], 'mono': ['"JetBrains Mono"', 'monospace'] },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+            'display-sm': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px' }],
+            'body-sm': ['13px', { lineHeight: '18px' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1!important; overflow:hidden; white-space:nowrap; vertical-align:middle; }
+    /* Light theme overrides (dark is the default) */
+    html.light .bg-background{background-color:#F4F6FA}
+    html.light .bg-background\/80{background-color:rgba(244,246,250,.85)}
+    html.light .bg-background\/90{background-color:rgba(244,246,250,.92)}
+    html.light .bg-surface{background-color:#FFFFFF}
+    html.light .bg-surface-container-low{background-color:#EEF1F6}
+    html.light .bg-surface-container{background-color:#E9EDF3}
+    html.light .bg-surface-container-high{background-color:#DFE6F0}
+    html.light .hover\:bg-surface-container:hover{background-color:#E9EDF3}
+    html.light .hover\:bg-surface-container\/50:hover{background-color:rgba(233,237,243,.55)}
+    html.light .bg-primary-container{background-color:#D1FAE5}
+    html.light .bg-secondary-container{background-color:#FEF3C7}
+    html.light .bg-tertiary-container{background-color:#E0F2FE}
+    html.light .bg-error-container{background-color:#FFE4E6}
+    html.light .text-on-background,html.light .text-on-surface{color:#0F172A}
+    html.light .hover\:text-on-surface:hover{color:#0F172A}
+    html.light .text-on-surface-variant{color:#64748B}
+    html.light .text-on-surface-container-low{color:#475569}
+    html.light .text-on-primary-container{color:#065F46}
+    html.light .text-on-secondary-container{color:#92400E}
+    html.light .text-on-tertiary-container{color:#075985}
+    html.light .text-on-error-container{color:#9F1239}
+    html.light .border-outline-variant{border-color:#E2E8F0}
+    html.light .border-outline{border-color:#CBD5E1}
+    html.light .divide-outline-variant>:not([hidden])~:not([hidden]){border-color:#E2E8F0}
+    /* Light theme for the shared component classes defined further down */
+    html.light .card,html.light .kpi-card{background-color:#FFFFFF;border-color:#E2E8F0}
+    html.light .btn-secondary{background-color:#E9EDF3;border-color:#E2E8F0;color:#0F172A}
+    html.light .btn-secondary:hover{background-color:#DFE6F0}
+    html.light .nav-link,html.light .auth-tab,html.light .sort-th{color:#64748B}
+    html.light .nav-link:hover,html.light .sort-th:hover{color:#0F172A}
+    html.light .nav-link.active,html.light .auth-tab[aria-selected="true"]{background-color:#E9EDF3;border-color:#E2E8F0;color:#0F172A}
+    html.dark .field{background-color:#0E1524!important;color:#F1F5F9!important;border-color:#1E293B!important}
+    html.light .field{background-color:#FFFFFF!important;color:#0F172A!important;border-color:#E2E8F0!important}
+    .field::placeholder{color:#94A3B8}
+    .field:focus{border-color:#10B981!important;box-shadow:0 0 0 1px rgba(16,185,129,.4)!important}
+    @keyframes nw-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .reveal{animation:nw-rise .45s cubic-bezier(.2,0,0,1) both}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .spin{animation:spin 1s linear infinite}
+    .dropzone.drag{border-color:#10B981;background-color:rgba(16,185,129,.06)}
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary/30">
+
+  <!-- ============================ AUTH SCREEN ============================ -->
+  <div id="auth-screen" class="min-h-screen hidden items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md reveal">
+      <div class="flex items-center gap-3 mb-6 justify-center">
+        <div class="w-10 h-10 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">sign_language</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-headline-sm text-on-surface">Foster.ai</span>
+          <span class="text-label-sm uppercase text-on-surface-variant">ASL to text &amp; speech</span>
+        </div>
+      </div>
+
+      <div class="bg-surface border border-outline-variant rounded-md p-6 flex flex-col gap-5">
+        <div role="tablist" aria-label="Account" class="grid grid-cols-2 p-1 rounded bg-surface-container-low border border-outline-variant">
+          <button type="button" role="tab" data-auth-tab="login" class="auth-tab px-3 py-1.5 rounded-sm text-label-lg">Log in</button>
+          <button type="button" role="tab" data-auth-tab="signup" class="auth-tab px-3 py-1.5 rounded-sm text-label-lg">Sign up</button>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-4" novalidate>
+          <div>
+            <h1 class="text-headline-sm text-on-surface">Welcome back</h1>
+            <p class="text-body-sm text-on-surface-variant">Log in to translate signs and track your activity.</p>
+          </div>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface-variant">Username</span>
+            <input name="username" autocomplete="username" class="field h-10 px-3 rounded border text-body-md">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface-variant">Password</span>
+            <input name="password" type="password" autocomplete="current-password" class="field h-10 px-3 rounded border text-body-md">
+          </label>
+          <p class="form-error hidden text-body-sm text-error" role="alert"></p>
+          <button type="submit" class="h-10 rounded bg-primary text-on-primary text-label-lg hover:bg-primary/90 inline-flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>Log in
+          </button>
+        </form>
+
+        <form id="signup-form" class="hidden flex-col gap-4" novalidate>
+          <div>
+            <h1 class="text-headline-sm text-on-surface">Create an account</h1>
+            <p class="text-body-sm text-on-surface-variant">Your prediction counts are saved to your account.</p>
+          </div>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface-variant">Choose username</span>
+            <input name="username" autocomplete="username" class="field h-10 px-3 rounded border text-body-md">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface-variant">Choose password</span>
+            <input name="password" type="password" autocomplete="new-password" class="field h-10 px-3 rounded border text-body-md">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface-variant">Confirm password</span>
+            <input name="confirm" type="password" autocomplete="new-password" class="field h-10 px-3 rounded border text-body-md">
+          </label>
+          <p class="form-error hidden text-body-sm text-error" role="alert"></p>
+          <button type="submit" class="h-10 rounded bg-primary text-on-primary text-label-lg hover:bg-primary/90 inline-flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>Create account
+          </button>
+        </form>
+      </div>
+      <p id="auth-backend" class="mt-4 text-center text-body-sm text-on-surface-variant"></p>
+    </div>
+  </div>
+
+  <!-- ============================ APP SHELL ============================ -->
+  <div id="app-shell" class="min-h-screen hidden">
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-background/80 backdrop-blur-sm hidden lg:hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar" aria-label="Primary navigation" class="fixed inset-y-0 left-0 z-40 w-64 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="flex flex-col gap-6 p-4">
+        <div class="flex items-center justify-between px-2 pt-1">
+          <a href="#overview" class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sign_language</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-title-md text-on-surface tracking-tight">Foster.ai</span>
+              <span class="text-label-sm text-on-surface-variant uppercase">ASL Translator</span>
+            </div>
+          </a>
+          <button type="button" class="lg:hidden w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container" aria-label="Close navigation" data-close-sidebar>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-6">
+          <div class="flex flex-col gap-1">
+            <span class="px-2 pb-1 text-label-sm uppercase text-on-surface-variant">Core</span>
+            <a href="#overview" data-nav="overview" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span>Overview</span></a>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="px-2 pb-1 text-label-sm uppercase text-on-surface-variant">Translate</span>
+            <a href="#video" data-nav="video" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span><span>Video signs</span><span class="ml-auto font-mono text-mono-sm text-on-surface-variant">LSTM</span></a>
+            <a href="#image" data-nav="image" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">spellcheck</span><span>Alphabet images</span><span class="ml-auto font-mono text-mono-sm text-on-surface-variant">CNN</span></a>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="px-2 pb-1 text-label-sm uppercase text-on-surface-variant">System</span>
+            <a href="#admin" data-nav="admin" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span><span>Users &amp; activity</span></a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <div class="flex items-center justify-between gap-2 p-2 rounded-md bg-surface border border-outline-variant">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary-container border border-primary/40 flex items-center justify-center shrink-0">
+              <span class="user-initials text-label-md text-on-primary-container"></span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="user-name text-label-lg text-on-surface truncate"></span>
+              <span class="text-body-sm text-on-surface-variant truncate">Signed in</span>
+            </div>
+          </div>
+          <button type="button" id="logout-btn" aria-label="Log out" title="Log out" class="text-on-surface-variant hover:text-error p-1 rounded">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="lg:pl-64 flex flex-col min-h-screen min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-background/90 backdrop-blur-md border-b border-outline-variant px-4 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" aria-label="Open navigation menu" data-open-sidebar class="lg:hidden w-9 h-9 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <span id="page-crumb" class="text-label-lg text-on-surface truncate"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="backend-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant text-label-sm text-on-surface-container-low">
+            <span class="dot w-1.5 h-1.5 rounded-full bg-on-surface-variant"></span><span class="txt">Checking API…</span>
+          </span>
+          <button id="theme-toggle" type="button" aria-label="Switch to light theme" class="w-9 h-9 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" id="theme-icon" aria-hidden="true">light_mode</span>
+          </button>
+          <div class="w-9 h-9 rounded-full bg-surface-container border border-outline inline-flex items-center justify-center" aria-hidden="true">
+            <span class="user-initials text-label-md text-on-surface"></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 px-4 lg:px-8 py-6 lg:py-8 max-w-[1440px] w-full mx-auto">
+
+        <!-- ============================ OVERVIEW ============================ -->
+        <section id="page-overview" class="page hidden flex-col gap-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <h1 id="greeting" class="text-display-sm lg:text-display-lg text-on-surface"></h1>
+              <p id="greeting-sub" class="text-body-md text-on-surface-variant"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="#image" class="btn-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">spellcheck</span>Spell with images</a>
+              <a href="#video" class="btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>Translate a video</a>
+            </div>
+          </div>
+
+          <div class="reveal grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <article class="kpi-card">
+              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Images analysed</h2><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">image</span></header>
+              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-images">–</p>
+            </article>
+            <article class="kpi-card">
+              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Videos translated</h2><span class="material-symbols-outlined text-[18px] text-tertiary" aria-hidden="true">movie</span></header>
+              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-videos">–</p>
+            </article>
+            <article class="kpi-card">
+              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Your total predictions</h2><span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">insights</span></header>
+              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-total">–</p>
+            </article>
+            <article class="kpi-card">
+              <header class="flex items-center justify-between"><h2 class="text-label-md text-on-surface-variant">Registered users</h2><span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">group</span></header>
+              <p class="text-headline-lg text-on-surface tabular-nums" id="kpi-users">–</p>
+            </article>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div class="xl:col-span-8 flex flex-col gap-6 min-w-0">
+              <section aria-label="Models" class="reveal card p-6 flex flex-col gap-4" style="animation-delay:.06s">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-headline-sm text-on-surface">Models</h2>
+                    <p class="text-body-sm text-on-surface-variant">Loaded by the Flask API when it starts</p>
+                  </div>
+                  <span id="api-version" class="font-mono text-mono-sm text-on-surface-variant"></span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="model-cards"></div>
+              </section>
+
+              <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-4" style="animation-delay:.12s">
+                <a href="#video" class="card p-6 flex flex-col gap-3 hover:border-primary/50 transition-colors group">
+                  <div class="w-10 h-10 rounded bg-tertiary-container text-on-tertiary-container flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">videocam</span></div>
+                  <h3 class="text-title-md text-on-surface">Video sign translation</h3>
+                  <p class="text-body-sm text-on-surface-variant">Upload a short clip of one sign. MediaPipe tracks both hands across 30 frames and a bidirectional LSTM names the word.</p>
+                  <span class="text-label-md text-primary inline-flex items-center gap-1 group-hover:gap-2 transition-all">Open translator <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></span>
+                </a>
+                <a href="#image" class="card p-6 flex flex-col gap-3 hover:border-primary/50 transition-colors group">
+                  <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">spellcheck</span></div>
+                  <h3 class="text-title-md text-on-surface">Alphabet spelling</h3>
+                  <p class="text-body-sm text-on-surface-variant">Upload one image per finger-spelled letter, in order. The CNN reads each letter and joins them into a word.</p>
+                  <span class="text-label-md text-primary inline-flex items-center gap-1 group-hover:gap-2 transition-all">Open speller <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></span>
+                </a>
+              </div>
+            </div>
+
+            <div class="xl:col-span-4 flex flex-col gap-6 min-w-0">
+              <section aria-label="Recent activity" class="reveal card p-6 flex flex-col gap-4" style="animation-delay:.1s">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-headline-sm text-on-surface">Recent activity</h2>
+                  <span class="text-label-sm uppercase text-on-surface-variant">This session</span>
+                </div>
+                <ol id="activity-feed" class="flex flex-col gap-3"></ol>
+              </section>
+              <section aria-label="Video vocabulary" class="reveal card p-6 flex flex-col gap-3" style="animation-delay:.16s">
+                <h2 class="text-headline-sm text-on-surface">Words the video model knows</h2>
+                <div id="vocab-chips" class="flex flex-wrap gap-1.5"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================ VIDEO (LSTM) ============================ -->
+        <section id="page-video" class="page hidden flex-col gap-6">
+          <div class="flex flex-col gap-1">
+            <h1 class="text-display-sm text-on-surface">Video sign translation</h1>
+            <p class="text-body-md text-on-surface-variant">Upload a video of one sign, then select <strong class="text-on-surface">Analyse video</strong>. Each detected word is added to the sentence below.</p>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <section class="xl:col-span-7 card p-6 flex flex-col gap-4 reveal">
+              <label id="video-drop" class="dropzone flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-md px-6 py-10 text-center cursor-pointer hover:border-primary/60 transition-colors">
+                <span class="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">upload_file</span>
+                <span class="text-title-md text-on-surface">Drop a video here or click to choose</span>
+                <span class="text-body-sm text-on-surface-variant">MP4, MOV or AVI</span>
+                <input id="video-input" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,.mp4,.mov,.avi" class="sr-only">
+              </label>
+              <div id="video-preview-wrap" class="hidden flex-col gap-3">
+                <video id="video-preview" class="w-full max-h-[420px] rounded-md bg-black" controls muted playsinline></video>
+                <div class="flex items-center justify-between gap-3">
+                  <span id="video-name" class="text-body-sm text-on-surface-variant truncate"></span>
+                  <button type="button" id="video-reset" class="text-label-md text-on-surface-variant hover:text-on-surface">Choose another</button>
+                </div>
+              </div>
+              <button type="button" id="video-analyse" disabled class="btn-primary justify-center h-11 disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span><span class="lbl">Analyse video</span>
+              </button>
+            </section>
+
+            <div class="xl:col-span-5 flex flex-col gap-6">
+              <section class="card p-6 flex flex-col gap-4 reveal" style="animation-delay:.06s">
+                <h2 class="text-headline-sm text-on-surface">Latest result</h2>
+                <div id="video-result" class="text-body-sm text-on-surface-variant">No video analysed yet.</div>
+              </section>
+              <section class="card p-6 flex flex-col gap-4 reveal" style="animation-delay:.1s">
+                <h2 class="text-headline-sm text-on-surface">Translated sentence</h2>
+                <div class="min-h-[64px] rounded bg-surface-container-low border border-outline-variant px-4 py-3">
+                  <p id="video-transcript" class="text-headline-sm text-on-surface break-words"></p>
+                  <p id="video-transcript-empty" class="text-body-sm text-on-surface-variant">Words you translate will appear here.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="video-speak" class="btn-secondary justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>Speak</button>
+                  <button type="button" id="video-clear" class="btn-secondary justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete_sweep</span>Clear</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================ IMAGE (CNN) ============================ -->
+        <section id="page-image" class="page hidden flex-col gap-6">
+          <div class="flex flex-col gap-1">
+            <h1 class="text-display-sm text-on-surface">Alphabet spelling</h1>
+            <p class="text-body-md text-on-surface-variant">Upload one image per letter, in spelling order. The model also understands <span class="font-mono text-mono-sm">space</span>, <span class="font-mono text-mono-sm">del</span> and <span class="font-mono text-mono-sm">nothing</span> signs.</p>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <section class="xl:col-span-7 card p-6 flex flex-col gap-4 reveal">
+              <label id="image-drop" class="dropzone flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-md px-6 py-10 text-center cursor-pointer hover:border-primary/60 transition-colors">
+                <span class="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">add_photo_alternate</span>
+                <span class="text-title-md text-on-surface">Drop images here or click to choose</span>
+                <span class="text-body-sm text-on-surface-variant">JPG or PNG · you can add more later</span>
+                <input id="image-input" type="file" accept="image/jpeg,image/png" multiple class="sr-only">
+              </label>
+              <div id="image-grid-wrap" class="hidden flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span id="image-count" class="text-label-md text-on-surface-variant"></span>
+                  <button type="button" id="image-reset" class="text-label-md text-on-surface-variant hover:text-on-surface">Remove all</button>
+                </div>
+                <ol id="image-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></ol>
+              </div>
+              <button type="button" id="image-analyse" disabled class="btn-primary justify-center h-11 disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span><span class="lbl">Analyse images</span>
+              </button>
+            </section>
+
+            <div class="xl:col-span-5 flex flex-col gap-6">
+              <section class="card p-6 flex flex-col gap-4 reveal" style="animation-delay:.06s">
+                <h2 class="text-headline-sm text-on-surface">Spelled word</h2>
+                <div class="min-h-[64px] rounded bg-surface-container-low border border-outline-variant px-4 py-3">
+                  <p id="image-word" class="text-headline-lg font-mono text-on-surface break-all tracking-wider"></p>
+                  <p id="image-word-empty" class="text-body-sm text-on-surface-variant">Your spelled word will appear here.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="image-speak" class="btn-secondary justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>Speak</button>
+                  <button type="button" id="image-clear" class="btn-secondary justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete_sweep</span>Clear</button>
+                </div>
+              </section>
+              <section class="card p-6 flex flex-col gap-3 reveal" style="animation-delay:.1s">
+                <h2 class="text-headline-sm text-on-surface">Letter frequency</h2>
+                <div id="image-freq" class="flex flex-col gap-2 text-body-sm text-on-surface-variant">Run an analysis to see how often each letter appears.</div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================ ADMIN ============================ -->
+        <section id="page-admin" class="page hidden flex-col gap-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <h1 class="text-display-sm text-on-surface">Users &amp; activity</h1>
+              <p class="text-body-md text-on-surface-variant">Every account and how many predictions it has made.</p>
+            </div>
+            <button type="button" id="admin-refresh" class="btn-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>Refresh</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 reveal">
+            <article class="kpi-card"><h2 class="text-label-md text-on-surface-variant">Accounts</h2><p id="adm-users" class="text-headline-lg text-on-surface tabular-nums">–</p></article>
+            <article class="kpi-card"><h2 class="text-label-md text-on-surface-variant">Image predictions</h2><p id="adm-images" class="text-headline-lg text-on-surface tabular-nums">–</p></article>
+            <article class="kpi-card"><h2 class="text-label-md text-on-surface-variant">Video predictions</h2><p id="adm-videos" class="text-headline-lg text-on-surface tabular-nums">–</p></article>
+          </div>
+
+          <section class="card overflow-hidden flex flex-col reveal" style="animation-delay:.06s">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-outline-variant">
+              <h2 class="text-headline-sm text-on-surface">Directory</h2>
+              <div class="relative w-full sm:w-64">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input type="search" id="admin-search" aria-label="Search users" placeholder="Search users…" class="field w-full h-9 pl-9 pr-3 rounded border text-body-sm">
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[640px]">
+                <thead>
+                  <tr class="border-b border-outline-variant bg-surface-container-low">
+                    <th class="sort-th" data-sort="username">User</th>
+                    <th class="sort-th text-right" data-sort="image_predictions">Images</th>
+                    <th class="sort-th text-right" data-sort="video_predictions">Videos</th>
+                    <th class="sort-th text-right" data-sort="total_predictions">Total</th>
+                    <th class="px-4 py-3 text-label-sm uppercase text-on-surface-variant w-[30%]">Mix</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-rows" class="divide-y divide-outline-variant"></tbody>
+              </table>
+            </div>
+            <div class="flex items-center gap-4 px-4 py-3 border-t border-outline-variant text-label-md text-on-surface-variant">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>Images</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-tertiary"></span>Videos</span>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed z-[60] bottom-5 left-1/2 -translate-x-1/2 translate-y-3 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 px-4 py-3 rounded-md bg-surface-container-high border border-outline shadow-lg max-w-[calc(100vw-2rem)]">
+    <span id="toast-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    <span id="toast-msg" class="text-body-md text-on-surface"></span>
+  </div>
+
+  <style type="text/tailwindcss">
+    @layer components {
+      .card { @apply bg-surface border border-outline-variant rounded-md; }
+      .kpi-card { @apply bg-surface border border-outline-variant rounded-md p-6 flex flex-col justify-between gap-4; }
+      .nav-link { @apply flex items-center gap-2 px-2 py-2 rounded border border-transparent text-body-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/50 transition-colors; }
+      .nav-link.active { @apply bg-surface-container border-outline-variant text-on-surface font-semibold; }
+      .nav-link.active .material-symbols-outlined:first-child { @apply text-primary; }
+      .btn-primary { @apply inline-flex items-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary text-label-lg hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-colors; }
+      .btn-secondary { @apply inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface text-label-lg hover:bg-surface-container-high transition-colors; }
+      .sort-th { @apply px-4 py-3 text-label-sm uppercase text-on-surface-variant cursor-pointer select-none hover:text-on-surface; }
+      .auth-tab { @apply text-on-surface-variant; }
+      .auth-tab[aria-selected="true"] { @apply bg-surface-container-high text-on-surface border border-outline-variant; }
+    }
+  </style>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ---------- helpers ----------
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const initials = n => String(n || '?').split(/[\s._-]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+    const fmt = n => Number(n || 0).toLocaleString();
+    const OFFLINE_MSG = 'Cannot reach the Foster.ai API. Start it with: python code/api/api.py';
+
+    async function api(path, opts = {}) {
+      try {
+        const res = await fetch(path, opts);
+        let data = {};
+        try { data = await res.json(); } catch { /* non-JSON */ }
+        return { ok: res.ok && data.success !== false, status: res.status, data };
+      } catch {
+        return { ok: false, status: 0, data: { message: OFFLINE_MSG } };
+      }
+    }
+    const errMsg = r => r.data.message || r.data.error || (r.status ? `Request failed (${r.status})` : OFFLINE_MSG);
+
+    let toastTimer;
+    function toast(msg, tone = 'ok') {
+      const t = $('#toast');
+      $('#toast-msg').textContent = msg;
+      const icon = $('#toast-icon');
+      icon.textContent = tone === 'error' ? 'error' : tone === 'warn' ? 'warning' : 'check_circle';
+      icon.className = 'material-symbols-outlined text-[18px] ' + (tone === 'error' ? 'text-error' : tone === 'warn' ? 'text-secondary' : 'text-primary');
+      t.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none'), 3800);
+    }
+
+    function setBusy(btn, busy, label) {
+      btn.disabled = busy;
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) { icon.textContent = busy ? 'progress_activity' : 'rocket_launch'; icon.classList.toggle('spin', busy); }
+      btn.querySelector('.lbl').textContent = label;
+    }
+
+    // Text-to-speech in the browser (replaces server-side pyttsx3)
+    function speak(text) {
+      text = (text || '').trim();
+      if (!text) { toast('Nothing to speak yet.', 'warn'); return; }
+      if (!('speechSynthesis' in window)) { toast('This browser does not support speech.', 'error'); return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.9;
+      speechSynthesis.speak(u);
+    }
+
+    // ---------- state ----------
+    const state = {
+      user: sessionStorage.getItem('foster.user'),
+      status: null,
+      transcript: sessionStorage.getItem('foster.transcript') || '',
+      spelled: sessionStorage.getItem('foster.spelled') || '',
+      activity: JSON.parse(sessionStorage.getItem('foster.activity') || '[]'),
+      videoFile: null,
+      images: [],               // [{file, url}]
+      adminUsers: [],
+      sort: { key: 'total_predictions', dir: -1 },
+    };
+    const persist = () => {
+      sessionStorage.setItem('foster.transcript', state.transcript);
+      sessionStorage.setItem('foster.spelled', state.spelled);
+      sessionStorage.setItem('foster.activity', JSON.stringify(state.activity.slice(0, 20)));
+    };
+
+    // ---------- theme ----------
+    function applyTheme(t) {
+      const root = document.documentElement;
+      root.classList.toggle('light', t === 'light');
+      root.classList.toggle('dark', t !== 'light');
+      $('#theme-icon').textContent = t === 'light' ? 'dark_mode' : 'light_mode';
+      $('#theme-toggle').setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    }
+    applyTheme(localStorage.getItem('foster.theme') || 'dark');
+    $('#theme-toggle').addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+      localStorage.setItem('foster.theme', next);
+      applyTheme(next);
+    });
+
+    // ---------- backend status ----------
+    async function refreshStatus() {
+      const r = await api('/api/status');
+      state.status = r.ok ? r.data : null;
+      const pill = $('#backend-pill');
+      const online = !!state.status;
+      pill.querySelector('.dot').className = 'dot w-1.5 h-1.5 rounded-full ' + (online ? 'bg-primary' : 'bg-error');
+      pill.querySelector('.txt').textContent = online ? 'API online' : 'API offline';
+      $('#auth-backend').innerHTML = online ? '' : `<span class="text-error">${esc(OFFLINE_MSG)}</span>`;
+      renderModels();
+    }
+
+    function renderModels() {
+      const s = state.status;
+      $('#api-version').textContent = s ? `API v${s.version}` : '';
+      const card = (icon, title, detail, ok) => `
+        <div class="rounded bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">${icon}</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm ${ok ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container'}">${ok ? 'Loaded' : 'Unavailable'}</span>
+          </div>
+          <span class="text-title-md text-on-surface">${title}</span>
+          <span class="text-body-sm text-on-surface-variant">${detail}</span>
+        </div>`;
+      const cnnN = s?.cnn_classes?.length || 29, lstmN = s?.lstm_classes?.length || 20;
+      $('#model-cards').innerHTML =
+        card('spellcheck', 'Alphabet CNN', `${cnnN} classes · 96×96 RGB input`, !!s?.cnn_model_loaded) +
+        card('timeline', 'Word LSTM', `${lstmN} words · 30 frames × 126 landmarks`, !!s?.lstm_model_loaded) +
+        card('back_hand', 'MediaPipe hands', 'Tracks up to 2 hands per frame', !!s?.mediapipe_loaded);
+      const vocab = s?.lstm_classes || [];
+      $('#vocab-chips').innerHTML = vocab.length
+        ? vocab.map(w => `<span class="px-2 py-1 rounded-full bg-surface-container border border-outline-variant text-label-md text-on-surface-container-low">${esc(w)}</span>`).join('')
+        : '<span class="text-body-sm text-on-surface-variant">Start the API to see the vocabulary.</span>';
+    }
+
+    // ---------- activity feed ----------
+    function logActivity(icon, text, tone = 'primary') {
+      state.activity.unshift({ icon, text, tone, at: Date.now() });
+      persist();
+      renderActivity();
+    }
+    function renderActivity() {
+      const tones = { primary: 'bg-primary-container text-on-primary-container', tertiary: 'bg-tertiary-container text-on-tertiary-container', secondary: 'bg-secondary-container text-on-secondary-container' };
+      $('#activity-feed').innerHTML = state.activity.length ? state.activity.slice(0, 8).map(a => `
+        <li class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${tones[a.tone] || tones.primary}"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">${esc(a.icon)}</span></span>
+          <div class="flex flex-col min-w-0">
+            <span class="text-body-sm text-on-surface break-words">${a.text}</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">${new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          </div>
+        </li>`).join('')
+        : '<li class="text-body-sm text-on-surface-variant">Nothing yet. Translate a video or spell a word to see it here.</li>';
+    }
+
+    // ---------- overview ----------
+    async function loadOverview() {
+      const h = new Date().getHours();
+      const part = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+      $('#greeting').textContent = `Good ${part}, ${state.user}`;
+      $('#greeting-sub').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      renderActivity();
+      const [stats, count] = await Promise.all([
+        api('/api/users/stats/' + encodeURIComponent(state.user)),
+        api('/api/users/count'),
+      ]);
+      const d = stats.ok ? stats.data : {};
+      $('#kpi-images').textContent = stats.ok ? fmt(d.image_predictions) : '–';
+      $('#kpi-videos').textContent = stats.ok ? fmt(d.video_predictions) : '–';
+      $('#kpi-total').textContent = stats.ok ? fmt(d.total_predictions) : '–';
+      $('#kpi-users').textContent = count.ok ? fmt(count.data.user_count) : '–';
+    }
+
+    // ---------- video ----------
+    function setVideo(file) {
+      if (!file) return;
+      if (!/\.(mp4|mov|avi)$/i.test(file.name)) { toast('Please choose an MP4, MOV or AVI file.', 'error'); return; }
+      state.videoFile = file;
+      const v = $('#video-preview');
+      if (v.src) URL.revokeObjectURL(v.src);
+      v.src = URL.createObjectURL(file);
+      $('#video-name').textContent = file.name;
+      $('#video-drop').classList.add('hidden');
+      $('#video-preview-wrap').classList.replace('hidden', 'flex');
+      $('#video-analyse').disabled = false;
+    }
+    function resetVideo() {
+      state.videoFile = null;
+      const v = $('#video-preview');
+      if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }
+      $('#video-input').value = '';
+      $('#video-drop').classList.remove('hidden');
+      $('#video-preview-wrap').classList.replace('flex', 'hidden');
+      $('#video-analyse').disabled = true;
+    }
+    function renderTranscript() {
+      $('#video-transcript').textContent = state.transcript;
+      $('#video-transcript-empty').classList.toggle('hidden', !!state.transcript);
+    }
+    async function analyseVideo() {
+      if (!state.videoFile) return;
+      const btn = $('#video-analyse');
+      setBusy(btn, true, 'Analysing frames…');
+      const fd = new FormData();
+      fd.append('video', state.videoFile, state.videoFile.name);
+      fd.append('username', state.user);
+      const r = await api('/api/predict/video', { method: 'POST', body: fd });
+      setBusy(btn, false, 'Analyse video');
+      const box = $('#video-result');
+      if (!r.ok) { box.innerHTML = `<p class="text-error">${esc(errMsg(r))}</p>`; toast(errMsg(r), 'error'); return; }
+      const { dominant_sign: sign, confidence = 0, frames_processed } = r.data;
+      const pct = Math.round(confidence * 1000) / 10;
+      if (sign) {
+        state.transcript = (state.transcript + ' ' + sign).trim();
+        persist(); renderTranscript();
+        logActivity('movie', `Translated <strong>${esc(sign)}</strong> from ${esc(state.videoFile.name)} (${pct}%)`, 'tertiary');
+        toast(`Detected “${sign}”`);
+      } else if (r.data.frames_with_hands === 0) {
+        logActivity('back_hand', `No hands found in ${esc(state.videoFile.name)}`, 'secondary');
+        toast('No hands were detected. Make sure both hands are clearly in frame.', 'warn');
+      } else {
+        logActivity('help', `No confident sign in ${esc(state.videoFile.name)}`, 'secondary');
+        toast('Video processed, but no confident sign was found.', 'warn');
+      }
+      box.innerHTML = `
+        <div class="flex flex-col gap-3">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-headline-lg ${sign ? 'text-on-surface' : 'text-on-surface-variant'}">${sign ? esc(sign) : (r.data.frames_with_hands === 0 ? 'No hands detected' : 'No confident sign')}</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">${frames_processed ?? 30} frames</span>
+          </div>
+          <div>
+            <div class="flex justify-between text-label-md text-on-surface-variant mb-1"><span>Confidence</span><span class="tabular-nums">${pct}%</span></div>
+            <div class="h-2 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full ${confidence > 0.4 ? 'bg-primary' : 'bg-secondary'}" style="width:${Math.min(100, pct)}%"></div></div>
+            <p class="mt-2 text-body-sm text-on-surface-variant">Signs below 40% confidence are not added to the sentence.</p>
+          </div>
+        </div>`;
+    }
+
+    // ---------- images ----------
+    function addImages(files) {
+      const ok = [...files].filter(f => /^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+      if (ok.length < files.length) toast('Some files were skipped: only JPG and PNG are supported.', 'warn');
+      ok.forEach(file => state.images.push({ file, url: URL.createObjectURL(file) }));
+      renderImages();
+    }
+    function removeImage(i) {
+      URL.revokeObjectURL(state.images[i].url);
+      state.images.splice(i, 1);
+      renderImages();
+    }
+    function resetImages() {
+      state.images.forEach(im => URL.revokeObjectURL(im.url));
+      state.images = [];
+      $('#image-input').value = '';
+      renderImages();
+    }
+    function renderImages() {
+      const n = state.images.length;
+      $('#image-grid-wrap').classList.toggle('hidden', !n);
+      $('#image-grid-wrap').classList.toggle('flex', !!n);
+      $('#image-analyse').disabled = !n;
+      $('#image-count').textContent = `${n} image${n === 1 ? '' : 's'} · read left to right`;
+      $('#image-grid').innerHTML = state.images.map((im, i) => `
+        <li class="relative group aspect-square rounded overflow-hidden border border-outline-variant bg-surface-container-low">
+          <img src="${im.url}" alt="${esc(im.file.name)}" class="w-full h-full object-cover">
+          <span class="absolute top-1 left-1 px-1.5 rounded-sm bg-background/80 font-mono text-mono-sm text-on-surface">${i + 1}</span>
+          <button type="button" data-remove="${i}" aria-label="Remove ${esc(im.file.name)}" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-background/80 text-on-surface opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+          </button>
+        </li>`).join('');
+    }
+    function renderSpelled() {
+      $('#image-word').textContent = state.spelled;
+      $('#image-word-empty').classList.toggle('hidden', !!state.spelled);
+      const counts = {};
+      [...state.spelled].filter(c => c.trim()).forEach(c => counts[c] = (counts[c] || 0) + 1);
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const max = Math.max(1, ...entries.map(e => e[1]));
+      $('#image-freq').innerHTML = entries.length ? entries.map(([c, k]) => `
+        <div class="flex items-center gap-3">
+          <span class="w-5 font-mono text-mono-sm text-on-surface">${esc(c)}</span>
+          <div class="flex-1 h-2 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-primary" style="width:${(k / max) * 100}%"></div></div>
+          <span class="w-6 text-right tabular-nums text-on-surface-variant">${k}</span>
+        </div>`).join('')
+        : 'Run an analysis to see how often each letter appears.';
+    }
+    async function analyseImages() {
+      if (!state.images.length) return;
+      const btn = $('#image-analyse');
+      setBusy(btn, true, `Reading ${state.images.length} image${state.images.length === 1 ? '' : 's'}…`);
+      const fd = new FormData();
+      state.images.forEach(im => fd.append('images', im.file, im.file.name));
+      fd.append('username', state.user);
+      const r = await api('/api/predict/image', { method: 'POST', body: fd });
+      setBusy(btn, false, 'Analyse images');
+      if (!r.ok) { toast(errMsg(r), 'error'); return; }
+      state.spelled = r.data.prediction || '';
+      persist(); renderSpelled();
+      if (state.spelled.trim()) {
+        logActivity('spellcheck', `Spelled <strong class="font-mono">${esc(state.spelled)}</strong> from ${r.data.count} image${r.data.count === 1 ? '' : 's'}`);
+        toast(`Spelled “${state.spelled}”`);
+      } else {
+        toast('No letters were recognised in those images.', 'warn');
+      }
+    }
+
+    // ---------- admin ----------
+    async function loadAdmin() {
+      $('#admin-rows').innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-body-sm text-on-surface-variant">Loading…</td></tr>`;
+      const r = await api('/api/users/all');
+      if (!r.ok) {
+        state.adminUsers = [];
+        $('#admin-rows').innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-body-sm text-error">${esc(errMsg(r))}</td></tr>`;
+        return;
+      }
+      state.adminUsers = r.data.users || [];
+      const sum = k => state.adminUsers.reduce((a, u) => a + (u[k] || 0), 0);
+      $('#adm-users').textContent = fmt(state.adminUsers.length);
+      $('#adm-images').textContent = fmt(sum('image_predictions'));
+      $('#adm-videos').textContent = fmt(sum('video_predictions'));
+      renderAdmin();
+    }
+    function renderAdmin() {
+      const q = $('#admin-search').value.trim().toLowerCase();
+      const { key, dir } = state.sort;
+      const rows = state.adminUsers
+        .filter(u => !q || u.username.toLowerCase().includes(q))
+        .sort((a, b) => (key === 'username' ? a.username.localeCompare(b.username) : (a[key] - b[key])) * dir);
+      $$('.sort-th').forEach(th => {
+        const base = th.textContent.replace(/[▲▼]/g, '').trim();
+        th.textContent = base + (th.dataset.sort === key ? (dir > 0 ? ' ▲' : ' ▼') : '');
+        th.setAttribute('aria-sort', th.dataset.sort === key ? (dir > 0 ? 'ascending' : 'descending') : 'none');
+      });
+      const maxTotal = Math.max(1, ...state.adminUsers.map(u => u.total_predictions || 0));
+      $('#admin-rows').innerHTML = rows.length ? rows.map(u => {
+        const img = u.image_predictions || 0, vid = u.video_predictions || 0, tot = u.total_predictions || 0;
+        const me = u.username === state.user;
+        return `<tr class="hover:bg-surface-container/50 transition-colors">
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-label-md text-on-surface shrink-0">${esc(initials(u.username))}</span>
+              <span class="text-label-lg text-on-surface">${esc(u.username)}</span>
+              ${me ? '<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container text-label-sm">You</span>' : ''}
+            </div>
+          </td>
+          <td class="px-4 py-3 text-right font-mono text-mono-sm text-on-surface tabular-nums">${fmt(img)}</td>
+          <td class="px-4 py-3 text-right font-mono text-mono-sm text-on-surface tabular-nums">${fmt(vid)}</td>
+          <td class="px-4 py-3 text-right font-mono text-mono-sm text-on-surface tabular-nums">${fmt(tot)}</td>
+          <td class="px-4 py-3">
+            <div class="h-2 rounded-full bg-surface-container overflow-hidden flex" style="width:${Math.max(4, (tot / maxTotal) * 100)}%" title="${img} images, ${vid} videos">
+              <div class="h-full bg-primary" style="width:${tot ? (img / tot) * 100 : 0}%"></div>
+              <div class="h-full bg-tertiary" style="width:${tot ? (vid / tot) * 100 : 0}%"></div>
+            </div>
+          </td>
+        </tr>`;
+      }).join('')
+        : `<tr><td colspan="5" class="px-4 py-8 text-center text-body-sm text-on-surface-variant">${q ? 'No users match your search.' : 'No user records yet.'}</td></tr>`;
+    }
+
+    // ---------- routing ----------
+    const PAGES = { overview: 'Overview', video: 'Video sign translation', image: 'Alphabet spelling', admin: 'Users & activity' };
+    function route() {
+      if (!state.user) { showAuth(); return; }
+      showApp();
+      let page = location.hash.replace('#', '');
+      if (!PAGES[page]) { page = 'overview'; history.replaceState(null, '', '#overview'); }
+      $$('.page').forEach(p => { p.classList.add('hidden'); p.classList.remove('flex'); });
+      const el = $('#page-' + page);
+      el.classList.remove('hidden'); el.classList.add('flex');
+      $$('[data-nav]').forEach(a => {
+        const on = a.dataset.nav === page;
+        a.classList.toggle('active', on);
+        on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+      });
+      $('#page-crumb').textContent = PAGES[page];
+      document.title = `${PAGES[page]} · Foster.ai`;
+      toggleSidebar(false);
+      if (page === 'overview') loadOverview();
+      if (page === 'admin') loadAdmin();
+      if (page === 'video') renderTranscript();
+      if (page === 'image') renderSpelled();
+    }
+    window.addEventListener('hashchange', route);
+
+    function toggleSidebar(open) {
+      $('#sidebar').classList.toggle('-translate-x-full', !open);
+      $('#sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+    $('[data-open-sidebar]').addEventListener('click', () => toggleSidebar(true));
+    $('[data-close-sidebar]').addEventListener('click', () => toggleSidebar(false));
+    $('#sidebar-backdrop').addEventListener('click', () => toggleSidebar(false));
+
+    // ---------- auth ----------
+    function showAuth() {
+      $('#app-shell').classList.add('hidden');
+      $('#auth-screen').classList.replace('hidden', 'flex');
+      document.title = 'Log in · Foster.ai';
+    }
+    function showApp() {
+      $('#auth-screen').classList.replace('flex', 'hidden');
+      $('#app-shell').classList.remove('hidden');
+      $$('.user-name').forEach(e => e.textContent = state.user);
+      $$('.user-initials').forEach(e => e.textContent = initials(state.user));
+    }
+    function setAuthTab(tab) {
+      $$('.auth-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.authTab === tab)));
+      $('#login-form').classList.toggle('hidden', tab !== 'login');
+      $('#login-form').classList.toggle('flex', tab === 'login');
+      $('#signup-form').classList.toggle('hidden', tab !== 'signup');
+      $('#signup-form').classList.toggle('flex', tab === 'signup');
+      $$('.form-error').forEach(e => e.classList.add('hidden'));
+    }
+    $$('.auth-tab').forEach(b => b.addEventListener('click', () => setAuthTab(b.dataset.authTab)));
+    const formError = (form, msg) => { const e = $('.form-error', form); e.textContent = msg; e.classList.remove('hidden'); };
+
+    $('#login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.currentTarget, username = f.username.value.trim(), password = f.password.value;
+      if (!username || !password) return formError(f, 'Enter both your username and password.');
+      const r = await api('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+      if (!r.ok) return formError(f, errMsg(r));
+      state.user = r.data.username || username;
+      sessionStorage.setItem('foster.user', state.user);
+      f.reset();
+      location.hash = '#overview';
+      route();
+    });
+
+    $('#signup-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.currentTarget, username = f.username.value.trim(), password = f.password.value;
+      if (!username) return formError(f, 'Choose a username.');
+      if (!password) return formError(f, 'Choose a password.');
+      if (password !== f.confirm.value) return formError(f, 'The passwords do not match.');
+      const r = await api('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+      if (!r.ok) return formError(f, errMsg(r));
+      f.reset();
+      setAuthTab('login');
+      $('#login-form').username.value = username;
+      $('#login-form').password.focus();
+      toast('Account created. Log in to continue.');
+    });
+
+    $('#logout-btn').addEventListener('click', () => {
+      ['foster.user', 'foster.transcript', 'foster.spelled', 'foster.activity'].forEach(k => sessionStorage.removeItem(k));
+      Object.assign(state, { user: null, transcript: '', spelled: '', activity: [] });
+      resetVideo(); resetImages();
+      $('#video-result').textContent = 'No video analysed yet.';
+      speechSynthesis?.cancel();
+      setAuthTab('login');
+      route();
+    });
+
+    // ---------- wire up controls ----------
+    function wireDrop(zone, onFiles) {
+      ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag'); }));
+      ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag'); }));
+      zone.addEventListener('drop', e => onFiles(e.dataTransfer.files));
+    }
+    wireDrop($('#video-drop'), files => setVideo(files[0]));
+    wireDrop($('#image-drop'), files => addImages(files));
+    $('#video-input').addEventListener('change', e => setVideo(e.target.files[0]));
+    $('#video-reset').addEventListener('click', resetVideo);
+    $('#video-analyse').addEventListener('click', analyseVideo);
+    $('#video-speak').addEventListener('click', () => speak(state.transcript));
+    $('#video-clear').addEventListener('click', () => { state.transcript = ''; persist(); renderTranscript(); });
+
+    $('#image-input').addEventListener('change', e => { addImages(e.target.files); e.target.value = ''; });
+    $('#image-grid').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) removeImage(+b.dataset.remove); });
+    $('#image-reset').addEventListener('click', resetImages);
+    $('#image-analyse').addEventListener('click', analyseImages);
+    $('#image-speak').addEventListener('click', () => speak(state.spelled));
+    $('#image-clear').addEventListener('click', () => { state.spelled = ''; persist(); renderSpelled(); });
+
+    $('#admin-refresh').addEventListener('click', loadAdmin);
+    $('#admin-search').addEventListener('input', renderAdmin);
+    $$('.sort-th').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === 'username' ? 1 : -1) };
+      renderAdmin();
+    }));
+
+    // ---------- boot ----------
+    setAuthTab('login');
+    refreshStatus();
+    setInterval(refreshStatus, 30000);
+    route();
+  })();
+  </script>
+</body>
+</html>

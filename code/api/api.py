@@ -1,21 +1,30 @@
 import json
 import os
+import shutil
 import sqlite3
 import tempfile
 import sys
 import bcrypt
 import cv2
 import numpy as np
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 import tensorflow as tf
 import mediapipe as mp
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config import DB_PATH, CNN_MODEL_PATH, CNN_CLASSES_PATH, WLASL20_MODEL_PATH, WLASL20_CLASSES_PATH, MP_MODEL_PATH
+from config import DB_PATH, LEGACY_DB_PATH, WEB_DIR, CNN_MODEL_PATH, CNN_CLASSES_PATH, WLASL20_MODEL_PATH, WLASL20_CLASSES_PATH, MP_MODEL_PATH
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
+
+
+# ==========================================
+# Web UI (static single-page app in code/web)
+# ==========================================
+@app.route('/')
+def index():
+    return send_from_directory(WEB_DIR, 'index.html')
 
 
 # ==========================================
@@ -27,6 +36,11 @@ def get_db_connection():
     return conn
 
 def init_db():
+    # One-time move of the database from the old Streamlit folder (code/app/users.db)
+    if not os.path.exists(DB_PATH) and os.path.exists(LEGACY_DB_PATH):
+        shutil.move(LEGACY_DB_PATH, DB_PATH)
+        print(f"[+] [Flask] Moved user database to {DB_PATH}")
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = get_db_connection()
     conn.execute('''
         CREATE TABLE IF NOT EXISTS users (
@@ -160,7 +174,9 @@ def get_status():
         "version": "2.0",
         "cnn_model_loaded": cnn_model is not None,
         "lstm_model_loaded": lstm_model is not None,
-        "mediapipe_loaded": hand_landmarker is not None
+        "mediapipe_loaded": hand_landmarker is not None,
+        "cnn_classes": cnn_actions,
+        "lstm_classes": lstm_actions
     })
 
 
@@ -343,6 +359,7 @@ def predict_video():
 
         sequence = []
         frame_idx = 0
+        frames_with_hands = 0
 
         while vf.isOpened():
             ret, frame = vf.read()
@@ -358,6 +375,7 @@ def predict_video():
                 rh = np.zeros(21 * 3)
 
                 if results.hand_landmarks:
+                    frames_with_hands += 1
                     for idx, hand_handedness in enumerate(results.handedness):
                         hand_type = hand_handedness[0].category_name
                         landmarks = results.hand_landmarks[idx]
@@ -376,6 +394,20 @@ def predict_video():
             frame_idx += 1
 
         vf.release()
+
+        # With no hands in any frame the input is all zeros, which the LSTM
+        # confidently (and wrongly) reads as a word. Report "no sign" instead.
+        if frames_with_hands == 0:
+            if username:
+                increment_user_stats(username, "video")
+            return jsonify({
+                "success": True,
+                "dominant_sign": "",
+                "confidence": 0.0,
+                "frames_processed": len(sequence),
+                "frames_with_hands": 0,
+                "message": "No hands were detected in this video."
+            })
 
         if len(sequence) < 30:
             while len(sequence) < 30:
@@ -399,13 +431,20 @@ def predict_video():
             "success": True,
             "dominant_sign": dominant_sign,
             "confidence": round(confidence, 4),
-            "frames_processed": len(sequence)
+            "frames_processed": len(sequence),
+            "frames_with_hands": frames_with_hands
         })
 
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
+    finally:
+        try:
+            os.remove(tfile_path)
+        except OSError:
+            pass
+
 
 if __name__ == '__main__':
-    print("[*] [Flask] Sign Language REST API Server starting on http://127.0.0.1:5000")
+    print("[*] [Flask] Foster.ai starting: open http://127.0.0.1:5000 in your browser")
     app.run(host='0.0.0.0', port=5000, debug=False)
