@@ -1,0 +1,4 @@
+# Installed first: proxy_tools (a pywebview dependency) ships only as source and
+# the embeddable Python cannot use pip's isolated build environment.
+setuptools==84.2.1
+wheel==0.48.0
