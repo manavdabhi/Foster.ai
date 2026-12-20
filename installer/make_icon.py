@@ -1,49 +1,72 @@
-"""Generate installer/foster.ico: the Foster.ai gradient tile with a white hand skeleton.
+"""Generate the Foster.ai logo: the emerald-to-sky gradient tile with the white
+Material Symbols "sign_language" glyph, the same mark the web UI shows.
 
-Run with any Python that has Pillow:  python installer/make_icon.py
+Writes installer/foster.ico (app, installer and window icon), installer/foster.png
+and code/web/logo.png (favicon and loading screen).
+
+    python installer/make_icon.py
+
+Needs Pillow. Downloads the Material Symbols font (Apache 2.0) into installer/cache/
+the first time.
 """
 import os
-from PIL import Image, ImageDraw
+import urllib.request
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-SIZE = 512
-# 21 MediaPipe hand landmarks (same shape as the web UI), in a 200x250 box
-P = [(100, 232), (68, 208), (50, 182), (38, 156), (28, 132), (82, 142), (78, 106), (76, 80), (74, 56),
-     (104, 136), (105, 96), (106, 68), (107, 42), (126, 142), (132, 106), (136, 80), (139, 58),
-     (146, 154), (157, 128), (164, 108), (170, 88)]
-E = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8), (5, 9), (9, 10), (10, 11), (11, 12),
-     (9, 13), (13, 14), (14, 15), (15, 16), (13, 17), (17, 18), (18, 19), (19, 20), (0, 17)]
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+FONT_URL = ("https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/"
+            "MaterialSymbolsOutlined%5BFILL,GRAD,opsz,wght%5D.ttf")
+FONT = os.path.join(HERE, "cache", "MaterialSymbolsOutlined.ttf")
+GLYPH = "\uebe5"  # sign_language
+SIZE = 1024
+EMERALD, SKY = (0x10, 0xB9, 0x81), (0x0E, 0xA5, 0xE9)
 
 
-def tile():
-    # Diagonal emerald (#10B981) -> sky (#0EA5E9) gradient
-    grad = Image.new("RGB", (SIZE, SIZE))
-    a, b = (0x10, 0xB9, 0x81), (0x0E, 0xA5, 0xE9)
-    px = grad.load()
-    for y in range(SIZE):
-        for x in range(SIZE):
-            t = (x + y) / (2 * (SIZE - 1))
-            px[x, y] = tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
-    mask = Image.new("L", (SIZE, SIZE), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, SIZE - 1, SIZE - 1), radius=int(SIZE * 0.22), fill=255)
-    img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    img.paste(grad, (0, 0), mask)
+def font(px):
+    if not os.path.exists(FONT):
+        os.makedirs(os.path.dirname(FONT), exist_ok=True)
+        urllib.request.urlretrieve(FONT_URL, FONT)
+    f = ImageFont.truetype(FONT, px)
+    axes = {a["name"]: a for a in f.get_variation_axes()}
+    want = {b"Fill": 0, b"Grade": 0, b"Optical size": 24, b"Weight": 500,
+            "Fill": 0, "Grade": 0, "Optical size": 24, "Weight": 500}
+    f.set_variation_by_axes([want.get(name, a["default"]) for name, a in axes.items()])
+    return f
+
+
+def logo(size=SIZE, margin=0.0):
+    """Gradient rounded tile with the white glyph. margin leaves room for a glow."""
+    tile = int(size * (1 - 2 * margin))
+    off = (size - tile) // 2
+    # Diagonal 0..255 ramp, top-left (emerald) to bottom-right (sky)
+    grad = Image.new("L", (256, 256))
+    grad.putdata([round((x + y) / 2) for y in range(256) for x in range(256)])
+    grad = grad.resize((tile, tile), Image.BILINEAR)
+    rgb = Image.composite(Image.new("RGB", (tile, tile), SKY), Image.new("RGB", (tile, tile), EMERALD), grad)
+    mask = Image.new("L", (tile, tile), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, tile - 1, tile - 1), radius=int(tile * 0.24), fill=255)
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    if margin:
+        glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).rounded_rectangle((off, off + tile * 0.06, off + tile, off + tile * 1.06),
+                                               radius=int(tile * 0.24), fill=(16, 185, 129, 150))
+        img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(size * margin * 0.45)))
+    img.paste(rgb, (off, off), mask)
+    d = ImageDraw.Draw(img)
+    f = font(int(tile * 0.62))
+    x0, y0, x1, y1 = d.textbbox((0, 0), GLYPH, font=f)
+    d.text((off + (tile - (x1 - x0)) / 2 - x0, off + (tile - (y1 - y0)) / 2 - y0), GLYPH, font=f, fill="white")
     return img
 
 
 def main():
-    img = tile()
-    d = ImageDraw.Draw(img)
-    scale, ox, oy = 1.72, SIZE / 2 - 99 * 1.72, SIZE / 2 - 137 * 1.72
-    pts = [(ox + x * scale, oy + y * scale) for x, y in P]
-    for i, j in E:
-        d.line([pts[i], pts[j]], fill=(255, 255, 255, 235), width=13)
-    for k, (x, y) in enumerate(pts):
-        r = 20 if k in (4, 8, 12, 16, 20) else 15
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255))
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "foster.ico")
-    img.save(out, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
-    img.save(out.replace(".ico", ".png"))
-    print("wrote", out)
+    plain = logo()
+    ico = os.path.join(HERE, "foster.ico")
+    plain.save(ico, sizes=[(16, 16), (20, 20), (24, 24), (32, 32), (40, 40), (48, 48), (64, 64), (128, 128), (256, 256)])
+    plain.resize((256, 256), Image.LANCZOS).save(os.path.join(HERE, "foster.png"))
+    logo(512, margin=0.12).resize((192, 192), Image.LANCZOS).save(os.path.join(ROOT, "code", "web", "logo.png"))
+    print("wrote", ico)
 
 
 if __name__ == "__main__":

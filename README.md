@@ -8,9 +8,9 @@
 
 1. Run `FosterAI-Setup.exe`. It does not need administrator rights or a Python installation.
 2. Setup brings its own Python 3.12 and downloads the AI libraries (about 1 GB, so keep the internet on). A window shows the progress; it takes about 5 minutes.
-3. Open **Foster.ai** from the Start menu or the desktop shortcut. It opens in your browser when the models have loaded. Close the black Foster.ai window to stop it.
+3. Open **Foster.ai** from the Start menu or the desktop shortcut. It opens as a desktop app in its own window, with a short loading screen while the AI models load. Closing the window stops it; no browser or console window is needed.
 
-The installer does not use or change any Python already on the PC, and it fixes the common Windows problems that stop the app from starting: a Python version TensorFlow does not support, a `PATH` without `C:\Windows\System32` (the `msvcp140_1.dll` error), a missing Visual C++ runtime, and port 5000 already being in use. Uninstall it from **Settings > Apps** like any other program.
+The installer does not use or change any Python already on the PC, and it fixes the common Windows problems that stop the app from starting: a Python version TensorFlow does not support, a `PATH` without `C:\Windows\System32` (the `msvcp140_1.dll` error), a missing Visual C++ runtime or Edge WebView2 runtime (both installed automatically if absent), and port 5000 already being in use. Uninstall it from **Settings > Apps** like any other program.
 
 Windows SmartScreen may warn that the installer is from an unknown publisher, because it is not code-signed. Select **More info > Run anyway**.
 
@@ -150,10 +150,10 @@ How it fits together:
 | File | Role |
 |------|------|
 | `installer/FosterAI.iss` | Inno Setup script: per-user install, shortcuts, uninstaller |
-| `installer/setup.ps1` | Runs after the files are copied: unpacks Python, installs pip and the pinned packages, installs the Visual C++ runtime if missing, checks everything imports. Running the installer again repairs a broken install. |
-| `installer/requirements-installer.txt` | Exact package versions the installer uses |
-| `installer/launcher.py` | What the shortcuts run: fixes `PATH`, picks a free port (5000-5010), starts the server, opens the browser when the models are ready |
-| `installer/make_icon.py` | Regenerates `foster.ico` |
+| `installer/setup.ps1` | Runs after the files are copied: unpacks Python, installs pip and the pinned packages, installs the Visual C++ and WebView2 runtimes if missing, checks everything imports. Running the installer again repairs a broken install. |
+| `installer/requirements-installer.txt` | Exact package versions the installer uses (`requirements-build.txt` is installed first) |
+| `installer/launcher.py` | The desktop app the shortcuts run (with `pythonw.exe`): opens a Foster.ai window (pywebview on Edge WebView2) with a loading screen, fixes `PATH`, starts the server on a free local port (5000-5020) and shows the app when the models are ready. Closing the window stops the server; only one copy runs at a time. Server output goes to `logs/server.log` in the install folder. |
+| `installer/make_icon.py` | Regenerates the logo: `foster.ico` and `code/web/logo.png` |
 
 ## API Endpoints
 
