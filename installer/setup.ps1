@@ -12,6 +12,7 @@ $PyDir    = Join-Path $AppDir 'python'
 $Py       = Join-Path $PyDir 'python.exe'
 $Payload  = Join-Path $AppDir 'installer'
 $Reqs     = Join-Path $Payload 'requirements-installer.txt'
+$BuildReqs = Join-Path $Payload 'requirements-build.txt'
 $Marker   = Join-Path $PyDir '.foster-requirements'
 $TmpDir   = Join-Path $AppDir 'tmp'
 $LogFile  = Join-Path $AppDir 'install.log'
@@ -35,7 +36,7 @@ function Fail($text) {
     exit 1
 }
 function Test-Imports {
-    & $Py -c "import flask, bcrypt, cv2, numpy, tensorflow, mediapipe" 2>$null
+    & $Py -c "import flask, bcrypt, cv2, numpy, tensorflow, mediapipe, webview, clr" 2>$null
     return ($LASTEXITCODE -eq 0)
 }
 
@@ -60,8 +61,31 @@ if (Test-Path "$env:SystemRoot\System32\msvcp140_1.dll") {
     }
 }
 
+# ---------------------------------------------------------------- WebView2 runtime
+Step 'Checking the Microsoft Edge WebView2 runtime (draws the Foster.ai window)'
+$wv2 = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+$wv2Keys = @("HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$wv2",
+             "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$wv2",
+             "HKCU:\Software\Microsoft\EdgeUpdate\Clients\$wv2")
+$haveWv2 = $wv2Keys | Where-Object { (Get-ItemProperty $_ -ErrorAction SilentlyContinue).pv -and (Get-ItemProperty $_).pv -ne '0.0.0.0' }
+if ($haveWv2) {
+    Write-Host 'Already installed.'
+} else {
+    Write-Host 'Not found. Downloading it from Microsoft...'
+    try {
+        $boot = Join-Path $TmpDir 'MicrosoftEdgeWebview2Setup.exe'
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $boot -UseBasicParsing
+        $p = Start-Process -FilePath $boot -ArgumentList '/silent', '/install' -Wait -PassThru
+        Write-Host "WebView2 installer finished (code $($p.ExitCode))."
+    } catch {
+        Write-Host "Could not install WebView2 automatically: $($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host 'Install it from https://go.microsoft.com/fwlink/p/?LinkId=2124703 before opening Foster.ai.' -ForegroundColor Yellow
+    }
+}
+
 # ---------------------------------------------------------------- Bundled Python
-$reqHash = (Get-FileHash -Algorithm SHA256 -Path $Reqs).Hash
+$reqHash = (Get-FileHash -Algorithm SHA256 -Path $Reqs).Hash + (Get-FileHash -Algorithm SHA256 -Path $BuildReqs).Hash
 if ((Test-Path $Py) -and (Test-Path $Marker) -and ((Get-Content $Marker -Raw).Trim() -eq $reqHash)) {
     Step 'Checking the existing installation'
     if (Test-Imports) {
@@ -91,10 +115,13 @@ if (-not (Test-Path (Join-Path $PyDir 'Lib\site-packages\pip'))) {
 }
 
 # ---------------------------------------------------------------- Packages
-Step 'Downloading and installing TensorFlow, MediaPipe, OpenCV and Flask (about 1 GB)'
+Step 'Downloading and installing TensorFlow, MediaPipe, OpenCV, Flask and pywebview (about 1 GB)'
 $ok = $false
 foreach ($attempt in 1..2) {
-    & $Py -m pip install --no-cache-dir --no-warn-script-location -r $Reqs
+    & $Py -m pip install --no-cache-dir --no-warn-script-location -r $BuildReqs
+    if ($LASTEXITCODE -eq 0) {
+        & $Py -m pip install --no-cache-dir --no-warn-script-location --no-build-isolation -r $Reqs
+    }
     if ($LASTEXITCODE -eq 0) { $ok = $true; break }
     Write-Host "Attempt $attempt failed; retrying..." -ForegroundColor Yellow
     Start-Sleep -Seconds 3

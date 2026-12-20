@@ -6,3 +6,6 @@ numpy==2.5.5
 opencv-python==5.1.0.95
 tensorflow==2.22.0
 mediapipe==1.5.0
+# Desktop window (Edge WebView2 through pywebview + pythonnet)
+pywebview==6.2.1
+pythonnet==3.2.1

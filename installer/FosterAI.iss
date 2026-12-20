@@ -4,7 +4,7 @@
 ; whatever Python or PATH the computer already has.
 
 #define AppName "Foster.ai"
-#define AppVersion "2.0.0"
+#define AppVersion "2.1.0"
 #define AppPublisher "Foster.ai contributors"
 #define AppURL "https://github.com/manavdabhi/Foster.ai"
 
@@ -36,7 +36,7 @@ CloseApplications=yes
 ExtraDiskSpaceRequired=2700000000
 
 [Messages]
-WelcomeLabel2=This will install [name/ver] on your computer.%n%nSetup includes its own Python and downloads about 1 GB of AI libraries (TensorFlow, MediaPipe), so keep your internet connection on. You do not need to install Python or anything else yourself.%n%nIt is recommended that you close all other applications before continuing.
+WelcomeLabel2=This will install [name/ver] on your computer.%n%nFoster.ai opens in its own window. Setup includes its own Python and downloads about 1 GB of AI libraries (TensorFlow, MediaPipe), so keep your internet connection on. You do not need to install Python or anything else yourself.%n%nIt is recommended that you close all other applications before continuing.
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
@@ -50,15 +50,16 @@ Source: "launcher.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "foster.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "setup.ps1"; DestDir: "{app}\installer"; Flags: ignoreversion
 Source: "requirements-installer.txt"; DestDir: "{app}\installer"; Flags: ignoreversion
+Source: "requirements-build.txt"; DestDir: "{app}\installer"; Flags: ignoreversion
 Source: "cache\python-embed.zip"; DestDir: "{app}\installer"; Flags: ignoreversion
 Source: "cache\get-pip.py"; DestDir: "{app}\installer"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\python\python.exe"; Parameters: """{app}\launcher.py"""; WorkingDir: "{app}"; IconFilename: "{app}\foster.ico"; Comment: "Translate ASL to text and speech"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\python\python.exe"; Parameters: """{app}\launcher.py"""; WorkingDir: "{app}"; IconFilename: "{app}\foster.ico"; Comment: "Translate ASL to text and speech"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\launcher.py"""; WorkingDir: "{app}"; IconFilename: "{app}\foster.ico"; Comment: "Translate ASL to text and speech"; AppUserModelID: "FosterAI.Desktop"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\launcher.py"""; WorkingDir: "{app}"; IconFilename: "{app}\foster.ico"; Comment: "Translate ASL to text and speech"; AppUserModelID: "FosterAI.Desktop"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\python\python.exe"; Parameters: """{app}\launcher.py"""; WorkingDir: "{app}"; Description: "Launch {#AppName} now"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\launcher.py"""; WorkingDir: "{app}"; Description: "Open {#AppName} now"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
 ; Python, the downloaded libraries, the user database and logs are created after install

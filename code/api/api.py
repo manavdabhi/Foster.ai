@@ -39,6 +39,11 @@ def index():
     return send_from_directory(WEB_DIR, 'index.html')
 
 
+@app.route('/logo.png')
+def logo():
+    return send_from_directory(WEB_DIR, 'logo.png')
+
+
 # ==========================================
 # Database Helpers
 # ==========================================
