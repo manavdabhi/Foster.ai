@@ -6,7 +6,7 @@
 
 **[⬇ Download FosterAI-Setup.exe](https://github.com/manavdabhi/Foster.ai/raw/main/release/FosterAI-Setup.exe)** (about 41 MB, Windows 10/11, 64-bit)
 
-**[📱 Download for Android — Installation Guide](ANDROID.md)**
+**[📱 Download for Android — Installation Guide](ANDROID.md)** (about 54 MB, Android 7.0+)
 
 1. Run `FosterAI-Setup.exe`. It does not need administrator rights or a Python installation.
 2. Setup brings its own Python 3.12 and downloads the AI libraries (about 1 GB, so keep the internet on). A window shows the progress; it takes about 5 minutes.
