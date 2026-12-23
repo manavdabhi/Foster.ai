@@ -6,6 +6,8 @@
 
 **[⬇ Download FosterAI-Setup.exe](https://github.com/manavdabhi/Foster.ai/raw/main/release/FosterAI-Setup.exe)** (about 41 MB, Windows 10/11, 64-bit)
 
+**[📱 Download for Android — Installation Guide](ANDROID.md)**
+
 1. Run `FosterAI-Setup.exe`. It does not need administrator rights or a Python installation.
 2. Setup brings its own Python 3.12 and downloads the AI libraries (about 1 GB, so keep the internet on). A window shows the progress; it takes about 5 minutes.
 3. Open **Foster.ai** from the Start menu or the desktop shortcut. It opens as a desktop app in its own window, with a short loading screen while the AI models load. Closing the window stops it; no browser or console window is needed.
