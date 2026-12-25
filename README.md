@@ -12,9 +12,11 @@ An ASL recognition app combining computer vision, deep learning and spoken outpu
 ![Flask](https://img.shields.io/badge/Flask-REST%20API-111827?style=flat-square&logo=flask&logoColor=white)
 ![Windows](https://img.shields.io/badge/Desktop-Windows%20x64-2563EB?style=flat-square)
 
-**[Download for Windows](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.0-windows/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
+**[Download for Windows](https://github.com/manavdabhi/Foster.ai/raw/refs/tags/v2.1.0-windows/release/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
 
 </div>
+
+![Foster.ai dashboard showing model readiness, translation tools and prediction statistics](docs/images/dashboard.png)
 
 ---
 
@@ -35,7 +37,7 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 ## Windows release
 
-**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.0-windows/FosterAI-Setup.exe)**  
+**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/raw/refs/tags/v2.1.0-windows/release/FosterAI-Setup.exe)**  
 [Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.1.0-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
 
 1. Download and run `FosterAI-Setup.exe`.
