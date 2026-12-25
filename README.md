@@ -1,199 +1,203 @@
-<p align="center"><img src="installer/foster.png" width="96" alt="Foster.ai logo"></p>
+<div align="center">
 
-# Foster.ai - ASL Text to Speech Translator
+<img src="installer/foster.png" width="96" alt="Foster.ai logo">
 
-## Download for Windows
+# Foster.ai
+### From signs to words. From words to voice.
 
-**[⬇ Download FosterAI-Setup.exe](https://github.com/manavdabhi/Foster.ai/raw/main/release/FosterAI-Setup.exe)** (about 41 MB, Windows 10/11, 64-bit)
+An ASL recognition app combining computer vision, deep learning and spoken output.
 
-**[📱 Download for Android — Installation Guide](ANDROID.md)** (about 54 MB, Android 7.0+)
+![Python](https://img.shields.io/badge/Python-3.10–3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-CNN%20%2B%20LSTM-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-REST%20API-111827?style=flat-square&logo=flask&logoColor=white)
+![Windows](https://img.shields.io/badge/Desktop-Windows%20x64-2563EB?style=flat-square)
 
-1. Run `FosterAI-Setup.exe`. It does not need administrator rights or a Python installation.
-2. Setup brings its own Python 3.12 and downloads the AI libraries (about 1 GB, so keep the internet on). A window shows the progress; it takes about 5 minutes.
-3. Open **Foster.ai** from the Start menu or the desktop shortcut. It opens as a desktop app in its own window, with a short loading screen while the AI models load. Closing the window stops it; no browser or console window is needed.
+**[Download for Windows](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.0-windows/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
 
-The installer does not use or change any Python already on the PC, and it fixes the common Windows problems that stop the app from starting: a Python version TensorFlow does not support, a `PATH` without `C:\Windows\System32` (the `msvcp140_1.dll` error), a missing Visual C++ runtime or Edge WebView2 runtime (both installed automatically if absent), and port 5000 already being in use. Uninstall it from **Settings > Apps** like any other program.
-
-Windows SmartScreen may warn that the installer is from an unknown publisher, because it is not code-signed. Select **More info > Run anyway**.
+</div>
 
 ---
 
-A Deep Learning-based American Sign Language (ASL) recognition system that converts sign language gestures into text and speech. The project features a CNN model for alphabet recognition and an LSTM model for dynamic sign language translation.
+Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vocabulary of signs in video clips. A Flask backend runs the models locally; the interface displays predictions and reads them aloud using the browser or WebView speech engine. Windows users can install it as a desktop app.
 
-## Features
+> **Scope:** an educational recognition system for a fixed vocabulary. It does not interpret unrestricted ASL conversations or translate full signed sentences.
 
-- **CNN Alphabet Recognition**: Recognize hand-spelled ASL alphabet characters (A-Z, space, delete, nothing)
-- **LSTM Video Translation**: Translate dynamic sign language gestures into words (20 common ASL signs)
-- **REST API Backend**: Flask-based API serving AI models
-- **Web UI**: Single-page dashboard (Northwind design system, Tailwind) served by Flask, with video and image upload, a users table and a light/dark theme
-- **Text-to-Speech**: Spoken output through the browser's built-in speech engine
-- **User Tracking**: SQLite database for user management and prediction statistics
+## What you can do
 
-## Architecture
+| Feature | How it works |
+| --- | --- |
+| **Spell with images** | Upload alphabet images; a CNN predicts A–Z and the `space`, `del` and `nothing` classes. |
+| **Recognize a sign in a clip** | MediaPipe extracts hand landmarks; an LSTM predicts one of 20 supported words. |
+| **Hear the result** | Speak recognized text through the interface's text-to-speech controls. Available voices depend on the device. |
+| **Track usage** | Local SQLite accounts record image, video and total prediction counts. |
+| **Choose your workspace** | Use the light/dark web dashboard or the Windows desktop window. |
+| **Try the supplied samples** | Explore alphabet images and word clips in [Test Data](Test%20Data). |
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Web UI (browser)                          │
-│  (code/web/index.html) - served by Flask at /              │
-└───────────────────────┬───────────────────────────────────┘
-                          │  fetch /api/...
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Flask REST API                            │
-│  (code/api/api.py) - Serves the UI, CNN and LSTM models     │
-└───────────────────────┬───────────────────────────────────┘
-                          │
-       ┌──────────────────┴──────────────────┐
-       ▼                                     ▼
-┌───────────────┐                    ┌───────────────┐
-│    CNN Model  │                    │    LSTM Model  │
-│ (ASL Alphabet)│                    │ (WLASL 20 words)│
-└───────────────┘                    └───────────────┘
-```
+## Windows release
 
-## Project Structure
+**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.0-windows/FosterAI-Setup.exe)**  
+[Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.1.0-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
 
-```
-asl_text_to_speech/
-├── code/
-│   ├── api/           # Flask REST API backend
-│   │   └── api.py
-│   ├── web/           # Web UI (single HTML file, no build step)
-│   │   └── index.html
-│   ├── data/          # SQLite user database (created on first run)
-│   ├── model/         # Deep learning models
-│   │   ├── asl_alphabet_upgraded.h5  # CNN model
-│   │   ├── wlasl20_lstm.h5           # LSTM model
-│   │   ├── hand_landmarker.task      # MediaPipe model
-│   │   ├── class_names.json          # CNN class names
-│   │   └── wlasl20_class_names.json  # LSTM class names
-│   └── config.py     # Portable configuration
-├── dataset/          # Training data (not included)
-├── diagrams/         # Architecture diagrams
-├── installer/        # Windows installer source (Inno Setup + setup script)
-├── release/          # Built FosterAI-Setup.exe
-├── start.bat         # Windows startup script for developers
-├── requirements.txt  # Python dependencies
-└── README.md         # This file
+1. Download and run `FosterAI-Setup.exe`.
+2. Keep the internet connected. Setup includes Python 3.12 and downloads approximately **1 GB of AI dependencies**; allow around **3 GB of disk space**.
+3. Open **Foster.ai** from the Start menu or desktop shortcut. Wait for the models to load, then create a local account or sign in.
+
+The app installs per user and uses its own Python. Missing Microsoft Visual C++ or Edge WebView2 runtimes are installed when possible; runtime installation may request administrator approval. Closing the desktop window stops its server.
+
+The installer is unsigned. Review its source and verify the download before deciding whether to run it.
+
+<details>
+<summary><strong>Verify the Windows installer</strong></summary>
+
+In the download folder, run:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\FosterAI-Setup.exe
 ```
 
-## Requirements
+Expected SHA-256 for the published installer:
 
-Only needed when running from source (the Windows installer takes care of these):
+```text
+22b71041472e61f96ce1f4c2881896c24a2f78d4b5c9e8a9dbb10b5901dcc095
+```
 
-- Python 3.10, 3.11 or 3.12 (TensorFlow has no build for newer Python versions)
-- The packages in `requirements.txt` (TensorFlow, MediaPipe, OpenCV, Flask, bcrypt)
-- On Windows, the Microsoft Visual C++ Redistributable (x64)
-- A modern browser (the UI loads Tailwind and fonts from a CDN, so it needs internet access)
+</details>
 
-## Installation
+### Android
 
-### 1. Clone the repository
-```bash
+A separate offline Android build is available in the **[Android release](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.0-android)**. See [ANDROID.md](ANDROID.md) for its requirements and installation instructions. Android and Windows are distributed separately.
+
+## Try your first prediction
+
+1. Open the app and sign in.
+2. Upload an image such as [A_test.jpg](Test%20Data/asl_alphabet_test/A_test.jpg) through the image workflow, or a short clip from [WLASL_test](Test%20Data/WLASL_test) through the video workflow.
+3. Read the result, use the speech controls, and check your prediction statistics.
+
+For video, keep both hands visible and use a short clip containing one supported sign. The API reports when no hands are detected and leaves the prediction blank when the top word confidence is not above 0.4.
+
+## How the recognition works
+
+```mermaid
+flowchart LR
+    I[Uploaded images] --> C[CNN · 96 × 96 RGB]
+    V[Uploaded video] --> M[MediaPipe hand landmarks]
+    M --> L[LSTM · 30 × 126 sequence]
+    C --> A[Flask API]
+    L --> A
+    A --> U[Web dashboard / Windows WebView]
+    U --> S[Text + speech]
+    A --> D[(SQLite usage statistics)]
+```
+
+| Pipeline | Input | Output | Included assets |
+| --- | --- | --- | --- |
+| Alphabet CNN | 96 × 96 RGB images | 29 classes | `asl_alphabet_upgraded.h5`, `class_names.json` |
+| Word LSTM | 30 frames × 126 hand-landmark values | 20 word classes | `wlasl20_lstm.h5`, `wlasl20_class_names.json` |
+| Hand tracking | Video frames | Up to two hands, 21 landmarks each | `hand_landmarker.task` |
+
+The video pipeline samples up to 30 frames across the clip, normalizes landmarks relative to each wrist and hand scale, and pads shorter sequences. Inference uses the included model files; **no training is needed to try the app**.
+
+**Supported words:** all · before · black · book · candy · chair · clothes · computer · cousin · deaf · drink · fine · go · help · no · thin · walk · who · year · yes.
+
+## Run from source
+
+Use **Python 3.10–3.12** for this repository's documented environment. The installer uses pinned dependencies; the root `requirements.txt` uses minimum versions, so a source installation can resolve differently.
+
+```powershell
 git clone https://github.com/manavdabhi/Foster.ai.git
 cd Foster.ai
-```
-
-### 2. Create virtual environment (recommended)
-```bash
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# Linux/Mac
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Download MediaPipe model (if not included)
-Download `hand_landmarker.task` from MediaPipe's model zoo and place it in `code/model/`.
-
-## Inference-Only Usage
-
-This release includes pre-trained models for inference only. No training is required.
-
-The project includes two models:
-- **CNN Model** (`asl_alphabet_upgraded.h5`) - Hand-spelled ASL alphabet recognition (A-Z, space, delete, nothing)
-- **LSTM Model** (`wlasl20_lstm.h5`) - Dynamic sign language translation (20 common ASL words)
-
-Both models are included in the repository and ready to use.
-
-## Running the Application
-
-### Windows installer
-See [Download for Windows](#download-for-windows) above.
-
-### From source, one click (Windows)
-Double-click `start.bat`. The first time, it finds Python 3.10-3.12 through the `py` launcher, creates a `venv` folder and installs `requirements.txt`. It starts the server (using `venv` or `.venv` if one exists in the project folder), waits until the AI models have loaded, then opens Foster.ai in your browser. If the server is already running, it just opens the browser.
-
-### Or start it manually
-```bash
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:FOSTER_HOST = "127.0.0.1"
 python code/api/api.py
 ```
 
-Then open `http://127.0.0.1:5000` in your browser. One process serves both the API and the UI.
+Open **http://127.0.0.1:5000**. Flask serves both the UI and the API.
 
-If you used the old Streamlit version, the user database at `code/app/users.db` is moved to `code/data/users.db` the first time the API starts.
+On macOS/Linux, create and activate the environment with `python3 -m venv .venv` and `source .venv/bin/activate`, then use the same pip and launch commands, setting `FOSTER_HOST=127.0.0.1` in your shell. Dependency availability varies by platform; the packaged desktop installer targets Windows.
 
-## Building the installer
+**Windows shortcut:** [start.bat](start.bat) creates an environment when needed, installs dependencies and opens the browser. It uses the API's default host unless `FOSTER_HOST` is set. For local use, set it to `127.0.0.1` before starting.
 
-1. Install [Inno Setup 6](https://jrsoftware.org/isinfo.php).
-2. Run:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File installer\build.ps1
-   ```
-   It downloads the official Python 3.12 embeddable package (checksum-verified) and `get-pip.py` into `installer/cache/`, then writes `installer/Output/FosterAI-Setup.exe`. Copy that to `release/` to publish it.
+The models are already in `code/model/`. The web UI uses CDN assets, so this desktop/web build is not fully offline.
 
-How it fits together:
+## API at a glance
 
-| File | Role |
-|------|------|
-| `installer/FosterAI.iss` | Inno Setup script: per-user install, shortcuts, uninstaller |
-| `installer/setup.ps1` | Runs after the files are copied: unpacks Python, installs pip and the pinned packages, installs the Visual C++ and WebView2 runtimes if missing, checks everything imports. Running the installer again repairs a broken install. |
-| `installer/requirements-installer.txt` | Exact package versions the installer uses (`requirements-build.txt` is installed first) |
-| `installer/launcher.py` | The desktop app the shortcuts run (with `pythonw.exe`): opens a Foster.ai window (pywebview on Edge WebView2) with a loading screen, fixes `PATH`, starts the server on a free local port (5000-5020) and shows the app when the models are ready. Closing the window stops the server; only one copy runs at a time. Server output goes to `logs/server.log` in the install folder. |
-| `installer/make_icon.py` | Regenerates the logo: `foster.ico` and `code/web/logo.png` |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/` | Web interface |
+| GET | `/api/status` | Model readiness and supported classes |
+| POST | `/api/auth/signup` | Create a local account |
+| POST | `/api/auth/login` | Check account credentials |
+| POST | `/api/predict/image` | Multipart upload: `images`, optional `username` |
+| POST | `/api/predict/video` | Multipart upload: `video`, optional `username` |
+| GET | `/api/users/stats/<username>` | Prediction counts for a user |
+| GET | `/api/users/count` | Registered account count |
+| GET | `/api/users/all` | Usernames and prediction counts |
 
-## API Endpoints
+Example from PowerShell:
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Web UI |
-| `/api/status` | GET | Backend and model status, plus class lists |
-| `/api/auth/signup` | POST | Create new user |
-| `/api/auth/login` | POST | Authenticate user |
-| `/api/predict/image` | POST | Upload images for prediction |
-| `/api/predict/video` | POST | Upload video for prediction |
-| `/api/users/stats/<username>` | GET | Get user statistics |
-| `/api/users/count` | GET | Number of registered users |
-| `/api/users/all` | GET | All users with prediction counts |
+```powershell
+curl.exe http://127.0.0.1:5000/api/status
+curl.exe -X POST -F "images=@Test Data/asl_alphabet_test/A_test.jpg" http://127.0.0.1:5000/api/predict/image
+```
 
-## Model Details
+This is a local educational app. The API's login check does not establish token-based authorization for the prediction or statistics endpoints; keep the service on localhost. The server defaults to `0.0.0.0` when `FOSTER_HOST` is unset.
 
-### CNN Model
-- Architecture: Conv2D → MaxPool → Dense (softmax)
-- Input: 96×96 RGB images
-- Output: 29 classes (A-Z, space, del, nothing)
-- Trained on ASL alphabet dataset
+## Repository guide
 
-### LSTM Model
-- Architecture: Bidirectional LSTM layers with Dropout
-- Input: 30-frame sequence of 126-dim hand landmarks
-- Output: 20 ASL words
-- Trained on WLASL dataset
+```text
+Foster.ai/
+├── code/
+│   ├── api/api.py          # Flask routes and inference pipelines
+│   ├── web/                # Single-page interface and logo
+│   ├── model/              # Pretrained models, labels and model scripts
+│   └── config.py           # Portable paths and app configuration
+├── Test Data/              # Alphabet images and word-video samples
+├── installer/              # Inno Setup, launcher and dependency setup
+├── release/                # Existing Windows installer copy
+├── start.bat               # Windows source launcher
+├── requirements.txt
+└── ANDROID.md
+```
 
-## Cross-Platform Compatibility
+SQLite data is created under `code/data/` at runtime; it is not required to clone and run the project.
 
-This project uses portable path handling - all paths are relative to the project root. The `code/config.py` file defines all paths using `os.path` for cross-platform compatibility.
+## Build the Windows installer
 
-## License
+With Inno Setup 6 installed:
 
-This is an educational project for academic purposes.
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
 
-## References
+The build script downloads the Python embeddable distribution and pip bootstrap, then produces `installer/Output/FosterAI-Setup.exe`.
 
-- WLASL Dataset: https://github.com/datalogi/ASLLVD
-- MediaPipe HandLandmarker: https://developers.google.com/mediapipe/solutions/vision/hand_landmarker
+| File | Responsibility |
+| --- | --- |
+| [FosterAI.iss](installer/FosterAI.iss) | Installation layout, shortcuts and uninstaller |
+| [build.ps1](installer/build.ps1) | Download build inputs and compile the installer |
+| [setup.ps1](installer/setup.ps1) | Install dependencies and check runtime imports |
+| [launcher.py](installer/launcher.py) | Open the desktop window and start the API on an available local port |
+| [requirements-installer.txt](installer/requirements-installer.txt) | Pinned desktop dependencies |
+
+## Troubleshooting
+
+| Problem | Check |
+| --- | --- |
+| Setup stops while downloading dependencies | Check connectivity and disk space, then rerun setup. Inspect `install.log` in the installation folder. |
+| Desktop window never finishes loading | Inspect `logs/server.log`; verify Visual C++ and WebView2 runtimes. |
+| A model is unavailable | Call `/api/status` and verify all model and label files exist under `code/model/`. |
+| No word is returned for a video | Use one of the 20 supported words, keep hands in frame and improve lighting. |
+| Speech is unavailable | Check device voices and the browser/WebView speech engine. |
+| Port 5000 is occupied in a source run | Set `FOSTER_PORT` to an available port and open that port in the browser. |
+
+## Limits, credits and reuse
+
+Recognition depends on framing, lighting, background and signing style. A model's confidence is not a measured accuracy guarantee. This README makes no benchmark claim for the bundled models.
+
+The project uses TensorFlow/Keras, OpenCV, MediaPipe, Flask, SQLite, pywebview and the device's speech engine. Word recognition is based on a WLASL vocabulary; see the [WLASL project](https://github.com/dxli94/WLASL) for dataset information and usage terms.
+
+This repository is presented as an academic project and currently has **no repository-level license file**. Check permission and the separate terms for models, samples and dependencies before redistribution.
+
+Built by [Manav Dabhi](https://github.com/manavdabhi) and the [project contributors](https://github.com/manavdabhi/Foster.ai/graphs/contributors).
