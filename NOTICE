@@ -1,0 +1,18 @@
+Foster.ai
+Copyright 2026 Foster.ai contributors
+
+Licensed under the Apache License, Version 2.0.
+See LICENSE for the full license text.
+
+Project contributor acknowledgments:
+- Manav Dabhi (https://github.com/manavdabhi): LSTM model development and API logic.
+- jaiminparekh08-spec (https://github.com/jaiminparekh08-spec): Android application development.
+- zainshaikh4105-sketch (https://github.com/zainshaikh4105-sketch): UI development.
+- vivekjignesh07-arch (https://github.com/vivekjignesh07-arch): CNN model development.
+
+Third-party libraries, datasets, sample media, externally sourced models and
+map/transit data retain their respective licenses and terms. This notice
+does not relicense third-party material.
+
+These attribution notices are informational and do not modify the Apache
+License, Version 2.0.

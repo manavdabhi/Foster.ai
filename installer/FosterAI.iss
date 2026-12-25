@@ -42,6 +42,8 @@ WelcomeLabel2=This will install [name/ver] on your computer.%n%nFoster.ai opens 
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
 
 [Files]
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\code\config.py"; DestDir: "{app}\code"; Flags: ignoreversion
 Source: "..\code\api\api.py"; DestDir: "{app}\code\api"; Flags: ignoreversion
 Source: "..\code\web\*"; DestDir: "{app}\code\web"; Flags: ignoreversion recursesubdirs

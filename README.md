@@ -3,6 +3,8 @@
 <img src="installer/foster.png" width="96" alt="Foster.ai logo">
 
 # Foster.ai
+
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ### From signs to words. From words to voice.
 
 An ASL recognition app combining computer vision, deep learning and spoken output.
@@ -194,12 +196,21 @@ The build script downloads the Python embeddable distribution and pip bootstrap,
 | Speech is unavailable | Check device voices and the browser/WebView speech engine. |
 | Port 5000 is occupied in a source run | Set `FOSTER_PORT` to an available port and open that port in the browser. |
 
-## Limits, credits and reuse
+## Recognition limits and dependencies
 
 Recognition depends on framing, lighting, background and signing style. A model's confidence is not a measured accuracy guarantee. This README makes no benchmark claim for the bundled models.
 
 The project uses TensorFlow/Keras, OpenCV, MediaPipe, Flask, SQLite, pywebview and the device's speech engine. Word recognition is based on a WLASL vocabulary; see the [WLASL project](https://github.com/dxli94/WLASL) for dataset information and usage terms.
 
-This repository is presented as an academic project and currently has **no repository-level license file**. Check permission and the separate terms for models, samples and dependencies before redistribution.
+## Contributors
 
-Built by [Manav Dabhi](https://github.com/manavdabhi) and the [project contributors](https://github.com/manavdabhi/Foster.ai/graphs/contributors).
+| Contributor | Contribution |
+| --- | --- |
+| [Manav Dabhi](https://github.com/manavdabhi) | LSTM model development and API logic |
+| [jaiminparekh08-spec](https://github.com/jaiminparekh08-spec) | Android application development |
+| [zainshaikh4105-sketch](https://github.com/zainshaikh4105-sketch) | UI development |
+| [vivekjignesh07-arch](https://github.com/vivekjignesh07-arch) | CNN model development |
+
+## License
+
+Except where otherwise noted, original project material is licensed under the **[Apache License 2.0](LICENSE)**. See [NOTICE](NOTICE) for contributor attribution. Third-party libraries, datasets, sample media, externally sourced models and map/transit data retain their respective licenses and terms; Apache 2.0 does not relicense those materials.
