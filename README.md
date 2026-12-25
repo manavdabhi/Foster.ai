@@ -14,7 +14,7 @@ An ASL recognition app combining computer vision, deep learning and spoken outpu
 ![Flask](https://img.shields.io/badge/Flask-REST%20API-111827?style=flat-square&logo=flask&logoColor=white)
 ![Windows](https://img.shields.io/badge/Desktop-Windows%20x64-2563EB?style=flat-square)
 
-**[Download for Windows](https://github.com/manavdabhi/Foster.ai/raw/refs/tags/v2.1.0-windows/release/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
+**[Download for Windows](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.1-windows/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
 
 </div>
 
@@ -39,8 +39,10 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 ## Windows release
 
-**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/raw/refs/tags/v2.1.0-windows/release/FosterAI-Setup.exe)**  
-[Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.1.0-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
+**Version 2.1.1** includes Apache 2.0 and contributor credits in the setup wizard and installed `LICENSE` / `NOTICE` files.
+
+**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.1-windows/FosterAI-Setup.exe)**  
+[Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.1.1-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
 
 1. Download and run `FosterAI-Setup.exe`.
 2. Keep the internet connected. Setup includes Python 3.12 and downloads approximately **1 GB of AI dependencies**; allow around **3 GB of disk space**.
@@ -62,7 +64,7 @@ Get-FileHash -Algorithm SHA256 .\FosterAI-Setup.exe
 Expected SHA-256 for the published installer:
 
 ```text
-22b71041472e61f96ce1f4c2881896c24a2f78d4b5c9e8a9dbb10b5901dcc095
+e8ea19dba367a15d6b35148bed2f6580d6ec55b9c82f3acfd3be6f367a4eead4
 ```
 
 </details>
@@ -159,7 +161,7 @@ Foster.ai/
 │   └── config.py           # Portable paths and app configuration
 ├── Test Data/              # Alphabet images and word-video samples
 ├── installer/              # Inno Setup, launcher and dependency setup
-├── release/                # Existing Windows installer copy
+├── release/                # Legacy installer copy; current downloads use Releases
 ├── start.bat               # Windows source launcher
 ├── requirements.txt
 └── ANDROID.md

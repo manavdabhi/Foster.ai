@@ -4,7 +4,7 @@
 ; whatever Python or PATH the computer already has.
 
 #define AppName "Foster.ai"
-#define AppVersion "2.1.0"
+#define AppVersion "2.1.1"
 #define AppPublisher "Foster.ai contributors"
 #define AppURL "https://github.com/manavdabhi/Foster.ai"
 
@@ -14,6 +14,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
+AppCopyright=Copyright 2026 Foster.ai contributors
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 DefaultDirName={localappdata}\Programs\Foster.ai
@@ -31,6 +32,8 @@ UninstallDisplayName={#AppName}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
+LicenseFile=..\LICENSE
+InfoBeforeFile=..\NOTICE
 CloseApplications=yes
 ; Python + TensorFlow + MediaPipe take about 2.5 GB once installed
 ExtraDiskSpaceRequired=2700000000
