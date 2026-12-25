@@ -41,7 +41,7 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 **Version 2.1.1** includes Apache 2.0 and contributor credits in the setup wizard and installed `LICENSE` / `NOTICE` files.
 
-**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.1-windows/FosterAI-Setup.exe)**  
+**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.1-windows/FosterAI-Setup.exe)**
 [Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.1.1-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
 
 1. Download and run `FosterAI-Setup.exe`.
