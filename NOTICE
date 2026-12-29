@@ -27,3 +27,8 @@ Webcam beta training data
 - WLASL (Li et al.), https://github.com/dxli94/WLASL and hand signals from
   https://huggingface.co/datasets/a7medwa2l/wlasl-signals
   Used 2D hand landmarks from the WLASL20 vocabulary for webcam training.
+
+Browser hand tracking uses @mediapipe/tasks-vision 0.10.21 (Google LLC),
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21
+Apache License 2.0 (see LICENSE). The CommonJS bundle is served as
+vision_bundle.js alongside the original WebAssembly runtimes.

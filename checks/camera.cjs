@@ -8,7 +8,7 @@ const toggle = $('#cam-toggle'), add = $('#cam-add');
 let segments = 0;
 $('#cam-lines').checked = true;
 $('#cam-overlay').getContext = () => ({
-  beginPath() {}, moveTo() {}, lineTo() { segments++; }, arc() {}, fill() {}, stroke() {}
+  clearRect() {}, beginPath() {}, moveTo() {}, lineTo() { segments++; }, arc() {}, fill() {}, stroke() {}
 });
 $('#cam-view').play = async () => {};
 let stops = 0;
@@ -54,11 +54,38 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   await $('#cam-record').onclick();
   add.onclick();
   assert.equal($('#cam-text').value, 'L yes ');
+  // A pending word request must not block or queue preview frames.
+  let worker, nextFrame, sent = 0;
+  context.Worker = class {
+    constructor() { worker = this; }
+    postMessage() { sent++; }
+    terminate() { this.stopped = true; }
+  };
+  context.OffscreenCanvas = class {};
+  context.performance = performance;
+  context.createImageBitmap = async () => ({close() {}});
+  $('#cam-view').requestVideoFrameCallback = callback => { nextFrame = callback; };
+  const lines = $('#cam-lines');
+  lines.checked = false;
+  lines.onchange();
+  lines.checked = true;
+  lines.onchange();
+  worker.onmessage({data: {ready: true}});
+  await nextFrame();
+  assert.equal(sent, 1);
   let reply;
   api = () => new Promise(resolve => { reply = resolve; });
   const recording = $('#cam-record').onclick();
   await tick();
+  const before = segments;
+  worker.onmessage({data: {hands: [Array(21).fill([.2, .4])]}});
+  assert.equal(segments, before + 21);
+  await nextFrame();
+  assert.equal(sent, 2);
   events.pagehide();
+  assert.ok(worker.stopped);
+  await nextFrame();
+  assert.equal(sent, 2);
   reply({ok: true, data: {label: 'no'}});
   await recording;
   assert.equal(add.disabled, true);

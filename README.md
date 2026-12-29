@@ -28,7 +28,7 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 ## Webcam beta
 
-[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. The published Windows download predates the beta. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your hands in view. **Show hand lines** displays the tracked joints on the mirrored preview.
+[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. The published Windows download predates the beta. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your hands in view. **Show hand lines** displays the tracked joints on the mirrored preview. The browser loads a local MediaPipe worker for the overlay and processes one fresh frame at a time. If the worker cannot start, the preview uses the server tracker.
 
 - **Letters** suggests a static letter after two matching readings. J and Z require motion and are excluded.
 - **Words** captures one sign when you select **Record sign**. Wait for **Sign now**, then sign for about 1.6 seconds. The model covers all 20 video words plus **eat, phone, please** and **where**. Expand **Supported words** for the full list.

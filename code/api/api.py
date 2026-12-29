@@ -186,6 +186,16 @@ def normalize_landmarks(keypoints):
 # REST API Endpoints
 # ==========================================
 
+@app.get('/tracker/<path:asset>')
+def tracker_asset(asset):
+    return send_from_directory(os.path.join(WEB_DIR, 'tracker'), asset)
+
+
+@app.get('/webcam-hand.task')
+def webcam_hand_model():
+    return send_from_directory(os.path.dirname(MP_MODEL_PATH), os.path.basename(MP_MODEL_PATH))
+
+
 @app.route('/webcam.js')
 def webcam_script():
     return send_from_directory(WEB_DIR, 'webcam.js')

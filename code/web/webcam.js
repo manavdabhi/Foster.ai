@@ -11,15 +11,15 @@ function setupCamera($, api, errMsg, speak) {
                  [9,13,14,15,16], [13,17,18,19,20], [17,0]];
 
   function draw(hands = []) {
-    overlay.width = view.videoWidth || 640;
-    overlay.height = view.videoHeight || 480;
+    const width = view.videoWidth || 640, height = view.videoHeight || 480;
+    if (overlay.width !== width) overlay.width = width;
+    if (overlay.height !== height) overlay.height = height;
     if (!lines.checked) return;
     const ctx = overlay.getContext('2d');
+    ctx.clearRect(0, 0, width, height);
     const unit = Math.max(overlay.width, overlay.height) / 640;
     ctx.lineWidth = 3 * unit;
     ctx.lineCap = 'round';
-    ctx.shadowColor = '#052728';
-    ctx.shadowBlur = 4 * unit;
     for (const hand of hands) {
       const points = hand.map(([x, y]) => [x * overlay.width, y * overlay.height]);
       ctx.strokeStyle = '#43ffbe';
@@ -40,28 +40,85 @@ function setupCamera($, api, errMsg, speak) {
 
   function snapshot(target) {
     const scale = Math.min(1, 640 / Math.max(view.videoWidth, view.videoHeight));
-    target.width = Math.round(view.videoWidth * scale);
-    target.height = Math.round(view.videoHeight * scale);
+    const width = Math.round(view.videoWidth * scale);
+    const height = Math.round(view.videoHeight * scale);
+    if (target.width !== width) target.width = width;
+    if (target.height !== height) target.height = height;
     target.getContext('2d').drawImage(view, 0, 0, target.width, target.height);
     return new Promise(resolve => target.toBlob(resolve, 'image/jpeg', .85));
   }
 
-  async function track(id) {
-    if (generation !== id) return;
-    if (lines.checked) {
-      const frame = await snapshot(preview);
-      if (generation !== id) return;
-      if (frame) {
-        const body = new FormData();
-        body.append('frame', frame, 'preview.jpg');
-        const result = await api('/api/webcam/track', {method: 'POST', body, signal: controller.signal});
-        if (generation !== id) return;
-        draw(result.data.landmarks);
+  let worker, fallback;
+  function stopPreview() {
+    worker?.terminate();
+    worker = null;
+    fallback?.abort();
+    fallback = null;
+    overlay.width = 0;
+  }
+
+  async function serverPreview(signal) {
+    if (signal.aborted) return;
+    const frame = await snapshot(preview);
+    if (signal.aborted || !frame) return;
+    const body = new FormData();
+    body.append('frame', frame, 'preview.jpg');
+    const result = await api('/api/webcam/track', {method: 'POST', body, signal});
+    if (signal.aborted) return;
+    draw(result.data.landmarks);
+    setTimeout(() => serverPreview(signal), 16);
+  }
+
+  function useServer() {
+    stopPreview();
+    if (mode === 'words') {
+      fallback = new AbortController();
+      serverPreview(fallback.signal);
+    }
+  }
+
+  function startPreview() {
+    if (!active || !lines.checked || worker) return;
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' ||
+        typeof createImageBitmap === 'undefined') return useServer();
+    try {
+      worker = new Worker('/tracker/worker.js');
+    } catch {
+      return useServer();
+    }
+    const current = worker;
+    function failed() {
+      if (current === worker) useServer();
+    }
+    // Ask for a fresh frame only after the worker has finished the previous one.
+    async function nextFrame() {
+      if (worker !== current) return;
+      try {
+        const scale = Math.min(1, 480 / Math.max(view.videoWidth, view.videoHeight));
+        const frame = await createImageBitmap(view, {
+          resizeWidth: Math.round(view.videoWidth * scale),
+          resizeHeight: Math.round(view.videoHeight * scale),
+          resizeQuality: 'low'
+        });
+        if (worker !== current) return frame.close();
+        current.postMessage({frame, timestamp: performance.now()}, [frame]);
+      } catch {
+        failed();
       }
     }
-    setTimeout(() => track(id), 80);
+    current.onerror = failed;
+    current.onmessage = ({data}) => {
+      if (worker !== current) return;
+      if (data.error !== undefined) return failed();
+      if (data.hands) draw(data.hands);
+      if (view.requestVideoFrameCallback) view.requestVideoFrameCallback(nextFrame);
+      else requestAnimationFrame(nextFrame);
+    };
   }
-  lines.onchange = () => draw();
+  lines.onchange = () => {
+    if (lines.checked) startPreview();
+    else stopPreview();
+  };
 
   function display(value, message) {
     label = value;
@@ -76,7 +133,8 @@ function setupCamera($, api, errMsg, speak) {
     controller?.abort();
     view.srcObject?.getTracks().forEach(track => track.stop());
     view.srcObject = null;
-    canvas.width = preview.width = overlay.width = 0;
+    stopPreview();
+    canvas.width = preview.width = 0;
     cue.style.display = 'none';
     previous = null;
     toggle.textContent = 'Start camera';
@@ -116,7 +174,7 @@ function setupCamera($, api, errMsg, speak) {
       });
       if (generation !== id) return;
       if (!result.ok) return stop(errMsg(result));
-      if (!words) draw(result.data.landmarks);
+      if (!words && !worker) draw(result.data.landmarks);
       const next = result.data.label;
       if (next && (words || next === previous)) {
         display(next, 'Check the prediction before adding it.');
@@ -157,7 +215,8 @@ function setupCamera($, api, errMsg, speak) {
       ? 'Select Record sign. When you see “Sign now”, perform one sign in about 1.6 seconds. Keep both hands visible for two-handed signs.'
       : 'Hold one letter steady until it appears. Choose Add to text to keep it. J and Z require motion and are unavailable.';
     display(null, active ? (words ? 'Ready to record' : 'Hold a letter steady.') : 'Camera off');
-    if (active && words) track(generation);
+    if (fallback) stopPreview();
+    startPreview();
     if (active && !words) capture(generation);
   }
 
