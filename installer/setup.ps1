@@ -101,7 +101,22 @@ if (-not (Test-Path $Py)) {
     Step 'Unpacking Python 3.12'
     $zip = Join-Path $Payload 'python-embed.zip'
     if (-not (Test-Path $zip)) { Fail "The bundled Python archive is missing: $zip" }
-    Expand-Archive -Path $zip -DestinationPath $PyDir -Force
+    # Avoid loading a PowerShell 7 Archive module into Windows PowerShell 5.1.
+    try {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop
+        $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+        try {
+            foreach ($entry in $archive.Entries) {
+                if (!$entry.Name) { continue }
+                $target = [IO.Path]::GetFullPath((Join-Path $PyDir $entry.FullName))
+                if (!$target.StartsWith("$PyDir\", [StringComparison]::OrdinalIgnoreCase)) {
+                    throw 'Unexpected Python archive path'
+                }
+                [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+            }
+        } finally { $archive.Dispose() }
+    } catch { Fail "Unable to unpack Python: $_" }
     # The embeddable build ignores site-packages until 'import site' is enabled.
     $pth = Get-ChildItem -Path $PyDir -Filter 'python3*._pth' | Select-Object -First 1
     if (-not $pth) { Fail 'The Python ._pth file was not found.' }
