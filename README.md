@@ -14,7 +14,7 @@ An ASL recognition app combining computer vision, deep learning and spoken outpu
 ![Flask](https://img.shields.io/badge/Flask-REST%20API-111827?style=flat-square&logo=flask&logoColor=white)
 ![Windows](https://img.shields.io/badge/Desktop-Windows%20x64-2563EB?style=flat-square)
 
-**[Download for Windows](https://github.com/manavdabhi/Foster.ai/releases/download/v2.2.0-windows/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
+**[Download for Windows](https://github.com/manavdabhi/Foster.ai/releases/download/v2.2.1-windows/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
 
 </div>
 
@@ -52,10 +52,10 @@ The browser sends JPEG frames to the same Flask server that serves the page. Use
 
 ## Windows release
 
-**Version 2.2.0** adds live webcam recognition for 24 letters and 24 words, optional hand tracking lines and editable text with speech playback. Close Foster.ai before installing over an older version.
+**Version 2.2.1** lists Manav Dabhi as the Windows publisher. It includes live webcam recognition for 24 letters and 24 words, optional hand tracking lines and editable text with speech playback. Close Foster.ai before installing over an older version.
 
-**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 43.6 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.2.0-windows/FosterAI-Setup.exe)**
-[Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.2.0-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
+**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 43.6 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.2.1-windows/FosterAI-Setup.exe)**
+[Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.2.1-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
 
 1. Download and run `FosterAI-Setup.exe`.
 2. Keep the internet connected. Setup includes Python 3.12 and downloads approximately **1 GB of AI dependencies**; allow around **3 GB of disk space**.
@@ -77,7 +77,7 @@ Get-FileHash -Algorithm SHA256 .\FosterAI-Setup.exe
 Expected SHA-256 for the published installer:
 
 ```text
-71ee1df8e2c9b20cc2a87e4cd5786fe36f5c159b76608d980927e9f62473b75e
+e91c1cb29c62cafff8a3459bfeccd58f5b3ff3a41488792b2b275770f94fb2a1
 ```
 
 </details>
@@ -177,7 +177,7 @@ Foster.ai/
 │   └── config.py           # Portable paths and app configuration
 ├── Test Data/              # Alphabet images and word-video samples
 ├── installer/              # Inno Setup, launcher and dependency setup
-├── release/                # Legacy installer copy; current downloads use Releases
+├── release/                # Windows installer matching the latest release
 ├── start.bat               # Windows source launcher
 ├── requirements.txt
 └── ANDROID.md

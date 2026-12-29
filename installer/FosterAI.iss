@@ -4,8 +4,8 @@
 ; whatever Python or PATH the computer already has.
 
 #define AppName "Foster.ai"
-#define AppVersion "2.2.0"
-#define AppPublisher "Foster.ai contributors"
+#define AppVersion "2.2.1"
+#define AppPublisher "Manav Dabhi"
 #define AppURL "https://github.com/manavdabhi/Foster.ai"
 
 [Setup]
@@ -14,6 +14,8 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
+VersionInfoCompany={#AppPublisher}
+VersionInfoVersion={#AppVersion}.0
 AppCopyright=Copyright 2026 Foster.ai contributors
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
