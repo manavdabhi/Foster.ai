@@ -24,3 +24,6 @@ Webcam beta training data
 - ASL Citizen (Desai et al.), using minhoanvo's preprocessed landmark archive
   https://www.kaggle.com/datasets/minhoanvo/citizen-asl-preprocessed-dataset-384-features
   Selected eight signs and transformed hand trajectories for network training.
+- WLASL (Li et al.), https://github.com/dxli94/WLASL and hand signals from
+  https://huggingface.co/datasets/a7medwa2l/wlasl-signals
+  Used 2D hand landmarks from the WLASL20 vocabulary for webcam training.

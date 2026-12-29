@@ -24,7 +24,7 @@ def fit(name, x, y, test, truth):
     scores = predict(model, test)
     correct = labels[scores.argmax(1)] == truth
     print(name, len(y), len(truth), correct.mean())
-    for label in labels:
+    for label in np.unique(truth):
         print(label, round(correct[truth == label].mean(), 3))
 
 

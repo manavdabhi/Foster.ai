@@ -393,10 +393,11 @@
               </div>
               <div>
                 <h1 id="greeting" class="text-[30px] sm:text-[40px] lg:text-[48px] leading-[1.08] font-bold tracking-tight text-on-surface"></h1>
-                <p class="mt-2 text-[15px] leading-6 text-on-surface-variant max-w-xl">Upload a clip of a sign or a set of finger-spelled letters, and Foster.ai turns it into text and speech.</p>
+                <p class="mt-2 text-[15px] leading-6 text-on-surface-variant max-w-xl">Sign with your webcam or upload a video or photos to turn ASL into text and speech.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <a href="#video" class="btn-primary h-11"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>Translate a video</a>
+                <a href="#webcam" class="btn-primary h-11"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>Open webcam</a>
+                <a href="#video" class="btn-secondary h-11"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>Translate a video</a>
                 <a href="#image" class="btn-secondary h-11"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">spellcheck</span>Spell with images</a>
               </div>
             </div>
@@ -438,6 +439,14 @@
               </section>
 
               <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-4" style="animation-delay:.12s">
+                <a href="#webcam" class="card lift p-6 flex items-center gap-4 md:col-span-2">
+                  <span class="material-symbols-outlined text-primary text-[32px]" aria-hidden="true">photo_camera</span>
+                  <div class="flex-1"><h3 class="text-title-md">Live webcam</h3>
+                    <p class="text-body-sm text-on-surface-variant">See your hand movements as you spell letters or record a sign.</p>
+                    <p id="cam-summary" class="text-label-md text-primary mt-1"></p>
+                  </div>
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </a>
                 <a href="#video" class="card lift p-6 flex flex-col gap-3 group">
                   <div class="page-icon" style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#0EA5E9,#10B981);--glow:rgba(14,165,233,.7)"><span class="material-symbols-outlined" aria-hidden="true">videocam</span></div>
                   <h3 class="text-title-md text-on-surface">Video sign translation</h3>
@@ -472,35 +481,46 @@
         <section id="page-webcam" class="page hidden flex-col gap-6">
           <div>
             <h1 class="text-display-sm">Webcam <span class="brand-grad">beta</span></h1>
-            <p class="text-body-md text-on-surface-variant mt-2">Keep one hand in view with room around your fingers. Camera frames go to the Foster.ai server for prediction and are not saved.</p>
+            <p class="text-body-md text-on-surface-variant mt-2">Choose what to sign, then start your camera. Follow the dots to keep your hands in view.</p>
           </div>
-          <div class="grid lg:grid-cols-5 gap-6">
+          <div class="grid lg:grid-cols-5 gap-6 items-start">
             <div class="card p-4 lg:col-span-3 flex flex-col gap-4">
-              <div class="relative bg-black rounded-md overflow-hidden">
-                <video id="cam-view" class="w-full aspect-[4/3] object-contain" style="transform:scaleX(-1)" muted playsinline></video>
-                <div id="cam-off" class="absolute inset-0 flex items-center justify-center text-white/70">
-                  <span class="material-symbols-outlined text-[48px]">videocam_off</span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex rounded-md bg-surface-container p-1 gap-1" role="group" aria-label="What are you signing?">
+                  <button id="cam-letters" class="btn-primary">Letters</button>
+                  <button id="cam-words" class="btn-secondary">Words</button>
                 </div>
+                <label class="inline-flex gap-2 items-center text-body-sm"><input type="checkbox" checked id="cam-lines">Show hand lines</label>
+              </div>
+              <div class="relative rounded-md overflow-hidden" style="background:#081c22">
+                <video id="cam-view" class="w-full block" style="transform:scaleX(-1);aspect-ratio:4/3;object-fit:contain" muted playsinline></video>
+                <canvas id="cam-overlay" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none" style="transform:scaleX(-1);object-fit:contain"></canvas>
+                <div id="cam-off" class="absolute inset-0 flex flex-col gap-3 items-center justify-center text-white/80">
+                  <span class="material-symbols-outlined text-[48px]" aria-hidden="true">videocam_off</span>
+                  <span>Camera preview</span>
+                </div>
+                <div id="cam-cue" class="absolute bottom-3 left-3 rounded-md text-white bg-black/80 px-3 py-2" style="display:none" role="status"></div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button class="btn-primary" id="cam-toggle">Start camera</button>
-                <select class="btn-secondary" id="cam-mode" aria-label="Recognition mode">
-                  <option value="letters">Letters</option>
-                  <option value="words">Words</option>
-                </select>
-                <button class="btn-secondary disabled:opacity-40" id="cam-record" disabled>Record sign</button>
+                <button class="btn-primary flex-1 justify-center" id="cam-toggle">Start camera</button>
+                <button class="btn-primary flex-1 justify-center disabled:opacity-40" id="cam-record" disabled>Record sign</button>
               </div>
-              <p class="text-body-sm text-on-surface-variant" id="cam-guide"></p>
+              <p class="text-body-md" id="cam-guide"></p>
+              <details id="cam-list"><summary class="cursor-pointer text-primary">Supported words</summary>
+                <p id="cam-vocab" class="text-body-sm leading-6 mt-2"></p>
+              </details>
+              <p class="text-body-sm text-on-surface-variant">Foster.ai sends frames to your app server for recognition and discards them after processing.</p>
             </div>
             <div class="card p-6 lg:col-span-2 flex flex-col gap-4">
               <h2 class="text-label-sm uppercase text-on-surface-variant">Prediction</h2>
-              <div id="cam-prediction" class="text-display-sm text-primary" aria-live="polite">—</div>
+              <div id="cam-prediction" class="text-display-sm text-primary break-words" aria-live="polite">—</div>
               <p id="cam-status" role="status" class="text-body-md"></p>
               <button class="btn-primary justify-center disabled:opacity-40" id="cam-add" disabled>Add to text</button>
               <label for="cam-text" class="text-label-lg mt-2">Your text</label>
               <textarea id="cam-text" rows="4" class="bg-surface-container p-4 rounded-md border border-outline-variant" placeholder="Edit or type here"></textarea>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
                 <button id="cam-speak" class="btn-secondary">Speak</button>
+                <button id="cam-space" class="btn-secondary">Space</button>
                 <button id="cam-clear" class="btn-secondary">Clear</button>
               </div>
             </div>
@@ -800,6 +820,10 @@
       pill.querySelector('.dot').className = 'dot w-1.5 h-1.5 rounded-full ' + (online ? 'bg-primary' : 'bg-error');
       pill.querySelector('.txt').textContent = online ? 'API online' : 'API offline';
       $('#auth-backend').innerHTML = online ? '' : `<span class="text-error">${esc(OFFLINE_MSG)}</span>`;
+      const classes = state.status?.webcam_classes;
+      $('#cam-summary').textContent = state.status?.webcam_ready && classes
+        ? classes.letters.length + ' letters · ' + classes.words.length + ' words' : 'Camera models unavailable';
+      $('#cam-vocab').textContent = classes?.words?.join(' · ') || 'Waiting for the server…';
       renderModels();
     }
 

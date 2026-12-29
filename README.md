@@ -28,10 +28,10 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 ## Webcam beta
 
-[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. The published Windows download predates the beta. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your entire hand in view.
+[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. The published Windows download predates the beta. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your hands in view. **Show hand lines** displays the tracked joints on the mirrored preview.
 
 - **Letters** suggests a static letter after two matching readings. J and Z require motion and are excluded.
-- **Words** captures one sign when you select **Record sign**. Perform **drink, eat, fine, no, phone, please, where** or **yes** with one hand over about 1.6 seconds.
+- **Words** captures one sign when you select **Record sign**. Wait for **Sign now**, then sign for about 1.6 seconds. The model covers all 20 video words plus **eat, phone, please** and **where**. Expand **Supported words** for the full list.
 - Check each suggestion before choosing **Add to text**. Edit the result and select **Speak**. Stop the camera to end capture. Leaving the page or hiding the tab also stops capture.
 
 The browser sends JPEG frames to the same Flask server that serves the page. Use a local server to keep frames on your device. The app does not retain recordings or request audio. Browsers require localhost or HTTPS for camera access.
@@ -144,6 +144,7 @@ The models are already in `code/model/`. The web UI uses CDN assets, so this des
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/` | Web interface |
+| POST | `/api/webcam/track` | One JPEG for hand landmarks in word mode |
 | POST | `/api/webcam/letters` | One JPEG in the multipart field `frame` |
 | POST | `/api/webcam/words` | 6–16 ordered JPEGs in repeated `frame` fields |
 | GET | `/api/status` | Model readiness and supported classes |

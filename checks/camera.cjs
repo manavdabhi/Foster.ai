@@ -3,9 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const elements = {};
-const $ = key => elements[key] ??= { style: {}, value: '' };
-const mode = $('#cam-mode'), toggle = $('#cam-toggle'), add = $('#cam-add');
-mode.value = 'letters';
+const $ = key => elements[key] ??= { style: {}, value: '', setAttribute() {} };
+const toggle = $('#cam-toggle'), add = $('#cam-add');
+let segments = 0;
+$('#cam-lines').checked = true;
+$('#cam-overlay').getContext = () => ({
+  beginPath() {}, moveTo() {}, lineTo() { segments++; }, arc() {}, fill() {}, stroke() {}
+});
 $('#cam-view').play = async () => {};
 let stops = 0;
 const track = { stop: () => stops++ };
@@ -17,13 +21,13 @@ const timers = [];
 const context = vm.createContext({
   navigator: { mediaDevices }, window: events,
   document: { ...events, createElement: () => canvas },
-  AbortController, FormData, setTimeout: (fn, ms) => ms === 120 ? fn() : timers.push(fn)
+  AbortController, FormData, setTimeout: (fn, ms) => ms === 120 || ms === 900 ? fn() : timers.push(fn)
 });
 vm.runInContext(fs.readFileSync(__dirname + '/../code/web/webcam.js', 'utf8'), context);
 let api = async (path, {body}) => {
   const words = path.endsWith('words');
   assert.equal(body.getAll('frame').length, words ? 14 : 1);
-  return { ok: true, data: { label: words ? 'yes' : 'L' } };
+  return { ok: true, data: { label: words ? 'yes' : 'L', landmarks: [Array(21).fill([.3, .5])] } };
 };
 const camera = context.setupCamera($, (...args) => api(...args));
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -45,8 +49,8 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   await tick();
   assert.equal(add.disabled, false);
   add.onclick();
-  mode.value = 'words';
-  mode.onchange();
+  assert.equal(segments, 42);
+  $('#cam-words').onclick();
   await $('#cam-record').onclick();
   add.onclick();
   assert.equal($('#cam-text').value, 'L yes ');

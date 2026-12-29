@@ -37,7 +37,11 @@ if __name__ == '__main__':
     for letter in 'ABCDEFGHIKLMNOPQRSTUVWXY':
         frame = cv2.imread(str(ROOT / 'asl_alphabet_test' / (letter + '_test.jpg')))
         results[letter] = send('letters', [frame]).json()['label']
-    for word in ('drink', 'fine', 'no', 'yes'):
+    classes = requests.get(URL + '/api/status', timeout=5).json()
+    assert set(classes['lstm_classes']) <= set(classes['webcam_classes']['words'])
+    sample = cv2.imread(str(ROOT / 'asl_alphabet_test/L_test.jpg'))
+    assert len(send('track', [sample]).json()['landmarks'][0]) == 21
+    for word in classes['lstm_classes']:
         results[word] = send('words', clip(word)).json()['label']
     print(results)
     assert results['L'] == 'L' and results['yes'] == 'yes'

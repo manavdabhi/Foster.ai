@@ -30,17 +30,30 @@ def load_model(name):
 
 
 def word_features(sequence):
-    """Pool a variable-length single-hand trajectory into temporal thirds."""
-    p = sequence - sequence[:, :1]
-    size = np.linalg.norm(p[:, [5, 9, 13, 17]], axis=-1).mean(1)
-    scale = max(np.median(size), 1e-6)
-    p = np.clip(p / scale, -3, 3)
-    tips = p[:, 4::4]
-    lengths = np.linalg.norm(tips, axis=-1)
-    gaps = np.linalg.norm(tips[:, 1:] - tips[:, :1], axis=-1)
-    motion = (sequence[:, 0, :2] - sequence[:, 0, :2].mean(0)) / scale
-    features = np.column_stack((tips.reshape(len(p), -1), lengths, gaps,
-                                np.clip(motion, -3, 3)))
+    """Pool hand shapes, movement and two-hand spacing over temporal thirds."""
+    hands = sequence[..., :2]
+    sizes = np.linalg.norm(hands[:, :, 9] - hands[:, :, 0], axis=-1)
+    valid = sizes > 1e-5
+    # Keep a consistent dominant side even when detector confidence order changes.
+    side = valid.sum(0).argmax()
+    rows = np.arange(len(hands))
+    primary = hands[rows, np.where(valid[:, side], side, 1 - side)]
+    scale = max(np.median(sizes[valid]), 1e-5)
+    wrist = primary[:, 0]
+    motion = (wrist - wrist.mean(0)) / scale
+    both = valid.all(1)
+    spacing = np.abs(hands[:, 0, 0] - hands[:, 1, 0]) / scale
+    spacing[~both] = 0
+    def shape(points):
+        relative = (points - points[:, :1]) / scale
+        tips = relative[:, 4::4]
+        lengths = np.linalg.norm(tips, axis=-1)
+        gaps = np.linalg.norm(tips[:, 1:] - tips[:, :1], axis=-1)
+        return np.column_stack((tips.reshape(len(points), -1), lengths, gaps))
+    secondary = shape(hands[:, 1 - side])
+    secondary[~both] = 0
+    features = np.column_stack((shape(primary), secondary, motion, spacing, both))
+    features = np.clip(features, -4, 4)
     return np.concatenate([segment.mean(0) for segment in np.array_split(features, 3)]
                           + [features.std(0)])
 

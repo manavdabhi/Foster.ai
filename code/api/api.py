@@ -200,14 +200,14 @@ except (OSError, ValueError) as exc:
 
 @app.post('/api/webcam/<mode>')
 def webcam(mode):
-    if mode not in ('letters', 'words'):
+    if mode not in ('letters', 'words', 'track'):
         return jsonify(message='Unknown webcam mode'), 404
     if not webcam_models or hand_landmarker is None:
         return jsonify(message='Webcam models unavailable. Check the server log.'), 503
     if not request.content_length or request.content_length > 4_000_000:
         return jsonify(message='Invalid camera upload size'), 413
     frames = request.files.getlist('frame')
-    valid_count = len(frames) == 1 if mode == 'letters' else 6 <= len(frames) <= 16
+    valid_count = len(frames) == 1 if mode != 'words' else 6 <= len(frames) <= 16
     if not valid_count:
         return jsonify(message='Invalid frame count'), 400
     hands = []
@@ -220,6 +220,7 @@ def webcam(mode):
         except (OSError, ValueError, Image.DecompressionBombError):
             return jsonify(message='Invalid camera frame'), 400
         # A border gives the detector room to crop close-up fingers.
+        original = []
         attempts = [rgb]
         if mode == 'letters':
             border = round(min(rgb.shape[:2]) * .3)
@@ -227,19 +228,35 @@ def webcam(mode):
                                                cv2.BORDER_CONSTANT))
         for pixels in attempts:
             result = hand_landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=pixels))
-            if len(result.hand_landmarks) > 1:
+            points = np.zeros((2, 21, 3))
+            lines = []
+            for index, landmarks in enumerate(result.hand_landmarks):
+                side = result.handedness[index][0].index
+                if points[side].any():
+                    side = 1 - side
+                points[side] = [[p.x, p.y, p.z] for p in landmarks]
+                offset = 0 if pixels is rgb else border
+                xy = points[side, :, :2] * pixels.shape[1::-1]
+                lines.append(((xy - offset) / rgb.shape[1::-1]).tolist())
+            if mode == 'track':
+                return jsonify(landmarks=lines)
+            if mode == 'words':
+                if lines:
+                    hands.append(points)
                 break
-            if not result.hand_landmarks:
-                continue
-            points = np.array([[p.x, p.y, p.z] for p in result.hand_landmarks[0]])
-            if mode == 'letters':
-                guess = classify(webcam_models[mode], points[None], mode)
+            if len(lines) > 1:
+                return jsonify(label=None, landmarks=lines, message='Use one hand for letters.')
+            if lines:
+                guess = classify(webcam_models[mode], points[side][None], mode)
                 if guess['label']:
-                    return jsonify(guess)
-            else:
-                hands.append(points)
-    if mode == 'letters' or len(hands) < max(6, len(frames) // 2):
-        return jsonify(label=None, message='Keep one hand fully in view or try another angle.')
+                    return jsonify(**guess, landmarks=lines)
+                if pixels is rgb:
+                    original = lines
+        if mode == 'letters':
+            return jsonify(label=None, landmarks=lines or original,
+                           message='Hold one hand steady with every finger in view.')
+    if len(hands) < max(6, len(frames) // 2):
+        return jsonify(label=None, message='Keep your hands in view and try again.')
     return jsonify(classify(webcam_models[mode], np.asarray(hands), mode))
 
 
