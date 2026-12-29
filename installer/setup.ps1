@@ -36,7 +36,7 @@ function Fail($text) {
     exit 1
 }
 function Test-Imports {
-    & $Py -c "import flask, bcrypt, cv2, numpy, tensorflow, mediapipe, webview, clr" 2>$null
+    & $Py -c "import PIL.Image, flask, bcrypt, cv2, numpy, tensorflow, mediapipe, webview, clr" 2>$null
     return ($LASTEXITCODE -eq 0)
 }
 

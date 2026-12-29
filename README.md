@@ -26,9 +26,9 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 > **Scope:** an educational recognition system for a fixed vocabulary. It does not interpret unrestricted ASL conversations or translate full signed sentences.
 
-## Webcam beta
+## Webcam
 
-[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. The published Windows download predates the beta. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your hands in view. **Show hand lines** displays the tracked joints on the mirrored preview. The browser loads a local MediaPipe worker for the overlay and processes one fresh frame at a time. If the worker cannot start, the preview uses the server tracker.
+[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your hands in view. **Show hand lines** displays the tracked joints on the mirrored preview. The browser loads a local MediaPipe worker for the overlay and processes one fresh frame at a time. If the worker cannot start, the preview uses the server tracker.
 
 - **Letters** suggests a static letter after two matching readings. J and Z require motion and are excluded.
 - **Words** captures one sign when you select **Record sign**. Wait for **Sign now**, then sign for about 1.6 seconds. The model covers all 20 video words plus **eat, phone, please** and **where**. Expand **Supported words** for the full list.
@@ -36,7 +36,7 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 The browser sends JPEG frames to the same Flask server that serves the page. Use a local server to keep frames on your device. The app does not retain recordings or request audio. Browsers require localhost or HTTPS for camera access.
 
-**Experimental.** The models can miss hands and misclassify unfamiliar gestures. See the [training and replay report](training/README.md) before considering a merge.
+**Recognition limits.** The models can miss hands and misclassify unfamiliar gestures. See the [training and replay report](training/README.md).
 
 ## What you can do
 
@@ -122,7 +122,7 @@ The video pipeline samples up to 30 frames across the clip, normalizes landmarks
 Use **Python 3.10–3.12** for this repository's documented environment. The installer uses pinned dependencies; the root `requirements.txt` uses minimum versions, so a source installation can resolve differently.
 
 ```powershell
-git clone --branch foster.ai-webcam-beta https://github.com/manavdabhi/Foster.ai.git
+git clone https://github.com/manavdabhi/Foster.ai.git
 cd Foster.ai
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1

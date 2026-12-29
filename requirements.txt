@@ -1,9 +1,9 @@
 # Requires Python 3.10-3.12 (TensorFlow has no builds for newer Python).
-# Tested on Python 3.12 with tensorflow 2.22, keras 3.16, mediapipe 1.5, numpy 2.5, opencv 5.1.
+# Tested on Python 3.12 with tensorflow 2.22, keras 3.16, mediapipe 1.5, numpy 2.3.5, opencv 5.1.
 
 # Core dependencies
 tensorflow>=2.10.0
-numpy>=1.21.0
+numpy>=1.23.5,<2.4
 pandas>=1.3.0
 
 # Model training and preprocessing

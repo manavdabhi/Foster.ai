@@ -4,7 +4,7 @@
 ; whatever Python or PATH the computer already has.
 
 #define AppName "Foster.ai"
-#define AppVersion "2.1.1"
+#define AppVersion "2.2.0"
 #define AppPublisher "Foster.ai contributors"
 #define AppURL "https://github.com/manavdabhi/Foster.ai"
 

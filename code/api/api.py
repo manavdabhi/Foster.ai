@@ -274,7 +274,7 @@ def webcam(mode):
 def get_status():
     return jsonify({
         "status": "online",
-        "version": "2.0",
+        "version": "2.2.0",
         "cnn_model_loaded": cnn_model is not None,
         "lstm_model_loaded": lstm_model is not None,
         "mediapipe_loaded": hand_landmarker is not None,

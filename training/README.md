@@ -1,4 +1,4 @@
-# Webcam beta model report
+# Webcam model report
 
 The image CNN and video LSTM still handle uploads. The webcam path uses Foster's bundled MediaPipe Hand Landmarker, then two small neural networks with ReLU layers of 128 and 64 units. The NumPy exports include standardization parameters and class order. No extra model download is needed.
 
