@@ -14,7 +14,7 @@ An ASL recognition app combining computer vision, deep learning and spoken outpu
 ![Flask](https://img.shields.io/badge/Flask-REST%20API-111827?style=flat-square&logo=flask&logoColor=white)
 ![Windows](https://img.shields.io/badge/Desktop-Windows%20x64-2563EB?style=flat-square)
 
-**[Download for Windows](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.1-windows/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
+**[Download for Windows](https://github.com/manavdabhi/Foster.ai/releases/download/v2.2.0-windows/FosterAI-Setup.exe)** · **[Android app](ANDROID.md)** · **[Run from source](#run-from-source)** · **[Report an issue](https://github.com/manavdabhi/Foster.ai/issues)**
 
 </div>
 
@@ -22,13 +22,13 @@ An ASL recognition app combining computer vision, deep learning and spoken outpu
 
 ---
 
-Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vocabulary of signs in video clips. A Flask backend runs the models locally; the interface displays predictions and reads them aloud using the browser or WebView speech engine. Windows users can install it as a desktop app.
+Foster.ai recognizes ASL letters and isolated signs through your webcam, uploaded images and video clips. A Flask backend runs the models locally; the interface displays predictions and reads them aloud using the browser or WebView speech engine. Windows users can install it as a desktop app.
 
 > **Scope:** an educational recognition system for a fixed vocabulary. It does not interpret unrestricted ASL conversations or translate full signed sentences.
 
 ## Webcam
 
-[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your hands in view. **Show hand lines** displays the tracked joints on the mirrored preview. The browser loads a local MediaPipe worker for the overlay and processes one fresh frame at a time. If the worker cannot start, the preview uses the server tracker.
+Sign in to the Windows app or [run from source](#run-from-source) and sign in at http://127.0.0.1:5000. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your hands in view. **Show hand lines** displays the tracked joints on the mirrored preview. The browser loads a local MediaPipe worker for the overlay and processes one fresh frame at a time. If the worker cannot start, the preview uses the server tracker.
 
 - **Letters** suggests a static letter after two matching readings. J and Z require motion and are excluded.
 - **Words** captures one sign when you select **Record sign**. Wait for **Sign now**, then sign for about 1.6 seconds. The model covers all 20 video words plus **eat, phone, please** and **where**. Expand **Supported words** for the full list.
@@ -42,6 +42,7 @@ The browser sends JPEG frames to the same Flask server that serves the page. Use
 
 | Feature | How it works |
 | --- | --- |
+| **Sign with your webcam** | Hold a letter steady or record one word, then review the suggestion and add it to your text. |
 | **Spell with images** | Upload alphabet images; a CNN predicts A–Z and the `space`, `del` and `nothing` classes. |
 | **Recognize a sign in a clip** | MediaPipe extracts hand landmarks; an LSTM predicts one of 20 supported words. |
 | **Hear the result** | Speak recognized text through the interface's text-to-speech controls. Available voices depend on the device. |
@@ -51,10 +52,10 @@ The browser sends JPEG frames to the same Flask server that serves the page. Use
 
 ## Windows release
 
-**Version 2.1.1** includes Apache 2.0 and contributor credits in the setup wizard and installed `LICENSE` / `NOTICE` files.
+**Version 2.2.0** adds live webcam recognition for 24 letters and 24 words, optional hand tracking lines and editable text with speech playback. Close Foster.ai before installing over an older version.
 
-**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 41.1 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.1.1-windows/FosterAI-Setup.exe)**
-[Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.1.1-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
+**[Download FosterAI-Setup.exe · Windows 10/11 x64 · 43.6 MiB](https://github.com/manavdabhi/Foster.ai/releases/download/v2.2.0-windows/FosterAI-Setup.exe)**
+[Release notes and assets](https://github.com/manavdabhi/Foster.ai/releases/tag/v2.2.0-windows) · [All releases](https://github.com/manavdabhi/Foster.ai/releases)
 
 1. Download and run `FosterAI-Setup.exe`.
 2. Keep the internet connected. Setup includes Python 3.12 and downloads approximately **1 GB of AI dependencies**; allow around **3 GB of disk space**.
@@ -76,7 +77,7 @@ Get-FileHash -Algorithm SHA256 .\FosterAI-Setup.exe
 Expected SHA-256 for the published installer:
 
 ```text
-e8ea19dba367a15d6b35148bed2f6580d6ec55b9c82f3acfd3be6f367a4eead4
+71ee1df8e2c9b20cc2a87e4cd5786fe36f5c159b76608d980927e9f62473b75e
 ```
 
 </details>
