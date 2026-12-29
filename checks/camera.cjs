@@ -1,0 +1,63 @@
+// Node 20+. Simulate device permissions, capture and delayed API responses.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const elements = {};
+const $ = key => elements[key] ??= { style: {}, value: '' };
+const mode = $('#cam-mode'), toggle = $('#cam-toggle'), add = $('#cam-add');
+mode.value = 'letters';
+$('#cam-view').play = async () => {};
+let stops = 0;
+const track = { stop: () => stops++ };
+const stream = { getTracks: () => [track], getVideoTracks: () => [track] };
+const mediaDevices = { getUserMedia: async () => { throw Error('denied'); } };
+const events = { addEventListener(type, callback) { events[type] = callback; } };
+const canvas = {getContext: () => ({ drawImage() {} }), toBlob: fn => fn(new Blob())};
+const timers = [];
+const context = vm.createContext({
+  navigator: { mediaDevices }, window: events,
+  document: { ...events, createElement: () => canvas },
+  AbortController, FormData, setTimeout: (fn, ms) => ms === 120 ? fn() : timers.push(fn)
+});
+vm.runInContext(fs.readFileSync(__dirname + '/../code/web/webcam.js', 'utf8'), context);
+let api = async (path, {body}) => {
+  const words = path.endsWith('words');
+  assert.equal(body.getAll('frame').length, words ? 14 : 1);
+  return { ok: true, data: { label: words ? 'yes' : 'L' } };
+};
+const camera = context.setupCamera($, (...args) => api(...args));
+const tick = () => new Promise(resolve => setImmediate(resolve));
+(async () => {
+  await toggle.onclick();
+  assert.match($('#cam-status').textContent, /unavailable/);
+  let grant;
+  mediaDevices.getUserMedia = () => new Promise(resolve => { grant = resolve; });
+  const pending = toggle.onclick();
+  camera.stop();
+  grant(stream);
+  await pending;
+  assert.equal(stops, 1);
+  mediaDevices.getUserMedia = async () => stream;
+  await toggle.onclick();
+  await tick();
+  assert.equal(add.disabled, true);
+  timers.shift()();
+  await tick();
+  assert.equal(add.disabled, false);
+  add.onclick();
+  mode.value = 'words';
+  mode.onchange();
+  await $('#cam-record').onclick();
+  add.onclick();
+  assert.equal($('#cam-text').value, 'L yes ');
+  let reply;
+  api = () => new Promise(resolve => { reply = resolve; });
+  const recording = $('#cam-record').onclick();
+  await tick();
+  events.pagehide();
+  reply({ok: true, data: {label: 'no'}});
+  await recording;
+  assert.equal(add.disabled, true);
+  assert.equal(stops, 2);
+  console.log('Camera lifecycle and prediction checks passed');
+})();

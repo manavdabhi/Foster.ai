@@ -329,6 +329,7 @@
           </div>
           <div class="flex flex-col gap-1">
             <span class="px-2 pb-1 text-label-sm uppercase text-on-surface-variant">Translate</span>
+            <a href="#webcam" data-nav="webcam" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>Webcam<span class="ml-auto text-primary text-label-sm">Beta</span></a>
             <a href="#video" data-nav="video" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span><span>Video signs</span><span class="ml-auto font-mono text-mono-sm text-on-surface-variant">LSTM</span></a>
             <a href="#image" data-nav="image" class="nav-link"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">spellcheck</span><span>Alphabet images</span><span class="ml-auto font-mono text-mono-sm text-on-surface-variant">CNN</span></a>
           </div>
@@ -464,6 +465,44 @@
                 <h2 class="text-headline-sm text-on-surface inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">translate</span>Words the video model knows</h2>
                 <div id="vocab-chips" class="flex flex-wrap gap-1.5"></div>
               </section>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-webcam" class="page hidden flex-col gap-6">
+          <div>
+            <h1 class="text-display-sm">Webcam <span class="brand-grad">beta</span></h1>
+            <p class="text-body-md text-on-surface-variant mt-2">Keep one hand in view with room around your fingers. Camera frames go to the Foster.ai server for prediction and are not saved.</p>
+          </div>
+          <div class="grid lg:grid-cols-5 gap-6">
+            <div class="card p-4 lg:col-span-3 flex flex-col gap-4">
+              <div class="relative bg-black rounded-md overflow-hidden">
+                <video id="cam-view" class="w-full aspect-[4/3] object-contain" style="transform:scaleX(-1)" muted playsinline></video>
+                <div id="cam-off" class="absolute inset-0 flex items-center justify-center text-white/70">
+                  <span class="material-symbols-outlined text-[48px]">videocam_off</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn-primary" id="cam-toggle">Start camera</button>
+                <select class="btn-secondary" id="cam-mode" aria-label="Recognition mode">
+                  <option value="letters">Letters</option>
+                  <option value="words">Words</option>
+                </select>
+                <button class="btn-secondary disabled:opacity-40" id="cam-record" disabled>Record sign</button>
+              </div>
+              <p class="text-body-sm text-on-surface-variant" id="cam-guide"></p>
+            </div>
+            <div class="card p-6 lg:col-span-2 flex flex-col gap-4">
+              <h2 class="text-label-sm uppercase text-on-surface-variant">Prediction</h2>
+              <div id="cam-prediction" class="text-display-sm text-primary" aria-live="polite">—</div>
+              <p id="cam-status" role="status" class="text-body-md"></p>
+              <button class="btn-primary justify-center disabled:opacity-40" id="cam-add" disabled>Add to text</button>
+              <label for="cam-text" class="text-label-lg mt-2">Your text</label>
+              <textarea id="cam-text" rows="4" class="bg-surface-container p-4 rounded-md border border-outline-variant" placeholder="Edit or type here"></textarea>
+              <div class="flex gap-2">
+                <button id="cam-speak" class="btn-secondary">Speak</button>
+                <button id="cam-clear" class="btn-secondary">Clear</button>
+              </div>
             </div>
           </div>
         </section>
@@ -649,6 +688,7 @@
     }
   </style>
 
+  <script src="/webcam.js"></script>
   <script>
   (() => {
     'use strict';
@@ -1017,10 +1057,12 @@
     }
 
     // ---------- routing ----------
-    const PAGES = { dashboard: 'Dashboard', video: 'Video sign translation', image: 'Alphabet spelling', admin: 'Users & activity' };
+    const camera = setupCamera($, api, errMsg, speak);
+    const PAGES = { webcam: 'Webcam beta', dashboard: 'Dashboard', video: 'Video sign translation', image: 'Alphabet spelling', admin: 'Users & activity' };
     function route() {
       if (!state.user) { showAuth(); return; }
       showApp();
+      if (location.hash !== '#webcam') camera.stop();
       let page = location.hash.replace('#', '');
       if (!PAGES[page]) { page = 'dashboard'; history.replaceState(null, '', '#dashboard'); }
       $$('.page').forEach(p => { p.classList.add('hidden'); p.classList.remove('flex'); });
@@ -1051,6 +1093,8 @@
 
     // ---------- auth ----------
     function showAuth() {
+      camera.stop();
+      $('#cam-text').value = '';
       $('#app-shell').classList.add('hidden');
       $('#auth-screen').classList.replace('hidden', 'flex');
       document.title = 'Log in · Foster.ai';

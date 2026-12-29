@@ -48,6 +48,7 @@ Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\code\config.py"; DestDir: "{app}\code"; Flags: ignoreversion
+Source: "..\code\webcam.py"; DestDir: "{app}\code"; Flags: ignoreversion
 Source: "..\code\api\api.py"; DestDir: "{app}\code\api"; Flags: ignoreversion
 Source: "..\code\web\*"; DestDir: "{app}\code\web"; Flags: ignoreversion recursesubdirs
 Source: "..\code\model\*"; DestDir: "{app}\code\model"; Flags: ignoreversion

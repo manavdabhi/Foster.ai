@@ -16,6 +16,7 @@ if os.name == 'nt':
     if _missing:
         os.environ['PATH'] = ';'.join(_missing + [_path])
 
+from PIL import Image
 import bcrypt
 import cv2
 import numpy as np
@@ -26,6 +27,7 @@ from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from webcam import classify, load_model
 from config import DB_PATH, LEGACY_DB_PATH, WEB_DIR, CNN_MODEL_PATH, CNN_CLASSES_PATH, WLASL20_MODEL_PATH, WLASL20_CLASSES_PATH, MP_MODEL_PATH
 
 app = Flask(__name__, static_folder=None)
@@ -184,6 +186,63 @@ def normalize_landmarks(keypoints):
 # REST API Endpoints
 # ==========================================
 
+@app.route('/webcam.js')
+def webcam_script():
+    return send_from_directory(WEB_DIR, 'webcam.js')
+
+
+try:
+    webcam_models = {name: load_model(name) for name in ('letters', 'words')}
+except (OSError, ValueError) as exc:
+    webcam_models = {}
+    print(f"Webcam models unavailable: {exc}")
+
+
+@app.post('/api/webcam/<mode>')
+def webcam(mode):
+    if mode not in ('letters', 'words'):
+        return jsonify(message='Unknown webcam mode'), 404
+    if not webcam_models or hand_landmarker is None:
+        return jsonify(message='Webcam models unavailable. Check the server log.'), 503
+    if not request.content_length or request.content_length > 4_000_000:
+        return jsonify(message='Invalid camera upload size'), 413
+    frames = request.files.getlist('frame')
+    valid_count = len(frames) == 1 if mode == 'letters' else 6 <= len(frames) <= 16
+    if not valid_count:
+        return jsonify(message='Invalid frame count'), 400
+    hands = []
+    for frame in frames:
+        try:
+            with Image.open(frame.stream, formats=['JPEG']) as image:
+                if image.width > 960 or image.height > 960:
+                    return jsonify(message='Camera frame too large'), 413
+                rgb = np.asarray(image.convert('RGB'))
+        except (OSError, ValueError, Image.DecompressionBombError):
+            return jsonify(message='Invalid camera frame'), 400
+        # A border gives the detector room to crop close-up fingers.
+        attempts = [rgb]
+        if mode == 'letters':
+            border = round(min(rgb.shape[:2]) * .3)
+            attempts.append(cv2.copyMakeBorder(rgb, border, border, border, border,
+                                               cv2.BORDER_CONSTANT))
+        for pixels in attempts:
+            result = hand_landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=pixels))
+            if len(result.hand_landmarks) > 1:
+                break
+            if not result.hand_landmarks:
+                continue
+            points = np.array([[p.x, p.y, p.z] for p in result.hand_landmarks[0]])
+            if mode == 'letters':
+                guess = classify(webcam_models[mode], points[None], mode)
+                if guess['label']:
+                    return jsonify(guess)
+            else:
+                hands.append(points)
+    if mode == 'letters' or len(hands) < max(6, len(frames) // 2):
+        return jsonify(label=None, message='Keep one hand fully in view or try another angle.')
+    return jsonify(classify(webcam_models[mode], np.asarray(hands), mode))
+
+
 @app.route('/api/status', methods=['GET'])
 def get_status():
     return jsonify({
@@ -192,6 +251,8 @@ def get_status():
         "cnn_model_loaded": cnn_model is not None,
         "lstm_model_loaded": lstm_model is not None,
         "mediapipe_loaded": hand_landmarker is not None,
+        "webcam_ready": bool(webcam_models) and hand_landmarker is not None,
+        "webcam_classes": {k: m["labels"].tolist() for k, m in webcam_models.items()},
         "cnn_classes": cnn_actions,
         "lstm_classes": lstm_actions
     })

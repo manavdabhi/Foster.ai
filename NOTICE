@@ -16,3 +16,11 @@ does not relicense third-party material.
 
 These attribution notices are informational and do not modify the Apache
 License, Version 2.0.
+
+Webcam beta training data
+- Siruyy, ASL Static Landmarks v1, https://huggingface.co/datasets/Siruyy/asl-static-landmarks-v1
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Selected static
+  classes, transformed landmarks and augmented samples for network training.
+- ASL Citizen (Desai et al.), using minhoanvo's preprocessed landmark archive
+  https://www.kaggle.com/datasets/minhoanvo/citizen-asl-preprocessed-dataset-384-features
+  Selected eight signs and transformed hand trajectories for network training.

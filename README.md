@@ -26,6 +26,18 @@ Foster.ai turns uploaded ASL alphabet images into text and recognizes a small vo
 
 > **Scope:** an educational recognition system for a fixed vocabulary. It does not interpret unrestricted ASL conversations or translate full signed sentences.
 
+## Webcam beta
+
+[Run this branch from source](#run-from-source) and sign in at http://127.0.0.1:5000. The published Windows download predates the beta. Open **Webcam → Start camera** and allow video access. Use a well-lit background and keep your entire hand in view.
+
+- **Letters** suggests a static letter after two matching readings. J and Z require motion and are excluded.
+- **Words** captures one sign when you select **Record sign**. Perform **drink, eat, fine, no, phone, please, where** or **yes** with one hand over about 1.6 seconds.
+- Check each suggestion before choosing **Add to text**. Edit the result and select **Speak**. Stop the camera to end capture. Leaving the page or hiding the tab also stops capture.
+
+The browser sends JPEG frames to the same Flask server that serves the page. Use a local server to keep frames on your device. The app does not retain recordings or request audio. Browsers require localhost or HTTPS for camera access.
+
+**Experimental.** The models can miss hands and misclassify unfamiliar gestures. See the [training and replay report](training/README.md) before considering a merge.
+
 ## What you can do
 
 | Feature | How it works |
@@ -110,7 +122,7 @@ The video pipeline samples up to 30 frames across the clip, normalizes landmarks
 Use **Python 3.10–3.12** for this repository's documented environment. The installer uses pinned dependencies; the root `requirements.txt` uses minimum versions, so a source installation can resolve differently.
 
 ```powershell
-git clone https://github.com/manavdabhi/Foster.ai.git
+git clone --branch foster.ai-webcam-beta https://github.com/manavdabhi/Foster.ai.git
 cd Foster.ai
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -132,6 +144,8 @@ The models are already in `code/model/`. The web UI uses CDN assets, so this des
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/` | Web interface |
+| POST | `/api/webcam/letters` | One JPEG in the multipart field `frame` |
+| POST | `/api/webcam/words` | 6–16 ordered JPEGs in repeated `frame` fields |
 | GET | `/api/status` | Model readiness and supported classes |
 | POST | `/api/auth/signup` | Create a local account |
 | POST | `/api/auth/login` | Check account credentials |
