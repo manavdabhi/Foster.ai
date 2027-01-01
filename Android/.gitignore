@@ -1,0 +1,22 @@
+# Gradle / Build outputs
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Machine-specific config
+local.properties
+
+# Packaged binaries (upload APKs via GitHub Releases instead)
+*.apk
+*.aab
+
+# IDE files
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
